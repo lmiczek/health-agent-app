@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17694a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zdrowie">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src 'self' data:">
+<title>Dziennik zdrowia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#f5f7f6;--card:#fff;--ink:#17211d;--mute:#5c6b64;--line:#dce3df;--acc:#17694a;--on:#fff;--warn:#8f4d00}
+@media(prefers-color-scheme:dark){:root{--bg:#111614;--card:#1a211e;--ink:#e6ece9;--mute:#9aa8a1;--line:#2e3934;--acc:#6fcfa5;--on:#0d1f17;--warn:#f0b264}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1040px;margin:auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:18px;margin:0 0 12px}p{margin:0}
+.mute{color:var(--mute);font-size:14px}.warn{color:var(--warn)}
+.actions{display:flex;gap:10px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--on)}button:disabled{opacity:.55;cursor:default}
+button.link{border:0;background:none;padding:8px 0;min-height:44px;color:var(--mute);font-weight:400;text-decoration:underline}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+.col{display:grid;gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+ul{list-style:none;margin:0;padding:0}li{padding:12px 0;border-top:1px solid var(--line)}li:first-child{border-top:0;padding-top:0}li:last-child{padding-bottom:0}
+.row{display:flex;justify-content:space-between;gap:14px;align-items:center}.row>:last-child{text-align:right;flex-shrink:0}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.bar{position:fixed;left:0;right:0;bottom:0;display:none;gap:10px;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--card);border-top:1px solid var(--line)}
+.bar button{flex:1}
+dialog{width:min(680px,calc(100vw - 16px));max-height:calc(100dvh - 16px);border:1px solid var(--line);border-radius:16px;padding:0;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+form{padding:20px;display:grid;gap:18px}label{display:grid;gap:6px;font-weight:600}label .mute{font-weight:400}
+textarea,input,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink)}textarea{resize:vertical;min-height:96px}
+.foot{display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--card);padding:14px 0 calc(2px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+ol{margin:0;padding-left:20px;display:grid;gap:6px}ol li{border:0;padding:0}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}header .actions{display:none}.bar{display:flex}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Dziennik zdrowia</h1><p class="mute" id="status" role="status">Wczytuję…</p></div>
+    <div class="actions">
+      <button data-act="comment">Dodaj komentarz</button>
+      <button class="main" data-act="interview">Dodaj wywiad</button>
+    </div>
+  </header>
+  <div class="grid">
+    <div class="col">
+      <section><h2>Wywiad</h2><ul id="rounds"></ul></section>
+      <section><h2>Wpisy</h2><ul id="entries"></ul></section>
+    </div>
+    <div class="col">
+      <section><h2>Sen</h2><ul id="sleep"></ul></section>
+      <section><h2>Ostatnie treningi</h2><ul id="acts"></ul></section>
+      <section><h2>Źródła danych</h2><ul id="sources"></ul></section>
+      <button class="link" id="openSettings">Ustawienia połączenia</button>
+    </div>
+  </div>
+</main>
+<nav class="bar" aria-label="Szybkie akcje">
+  <button data-act="comment">Komentarz</button>
+  <button class="main" data-act="interview">Wywiad</button>
+</nav>
+
+<dialog id="interview" aria-labelledby="ih"><form>
+  <h2 id="ih">Wywiad</h2>
+  <label>Temat<select id="round"></select></label>
+  <div id="questions" style="display:grid;gap:18px"></div>
+  <p class="warn" role="alert" hidden></p>
+  <div class="foot"><button type="button" data-close>Zamknij</button><button class="main">Zapisz odpowiedzi</button></div>
+</form></dialog>
+
+<dialog id="comment" aria-labelledby="ch"><form>
+  <h2 id="ch">Komentarz</h2>
+  <label>Dzień, którego dotyczy<input type="date" id="cdate" required></label>
+  <label>Treść<span class="mute">Samopoczucie, objawy, jedzenie, pomiar, uwaga do planu</span><textarea id="ctext" rows="6" required></textarea></label>
+  <p class="warn" role="alert" hidden></p>
+  <div class="foot"><button type="button" data-close>Zamknij</button><button class="main">Zapisz komentarz</button></div>
+</form></dialog>
+
+<dialog id="settings" aria-labelledby="sh"><form>
+  <h2 id="sh">Połączenie z GitHubem</h2>
+  <p class="mute">Aplikacja czyta i zapisuje dziennik bezpośrednio w Twoim prywatnym repozytorium. Token zostaje tylko na tym urządzeniu.</p>
+  <ol class="mute">
+    <li>Na GitHubie wejdź w Settings → Developer settings → Fine-grained tokens → Generate new token.</li>
+    <li>W „Repository access” wybierz tylko repozytorium z dziennikiem.</li>
+    <li>W „Permissions” ustaw „Contents” na „Read and write”. Nic więcej.</li>
+  </ol>
+  <label>Repozytorium<span class="mute">właściciel/nazwa</span><input id="repo" autocomplete="off" autocapitalize="off" spellcheck="false" required pattern="[\w.-]+/[\w.-]+"></label>
+  <label>Token<input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+  <p class="warn" role="alert" hidden></p>
+  <div class="foot"><button type="button" data-close id="closeSettings">Zamknij</button><button class="main">Połącz</button></div>
+</form></dialog>
+
+<script>
+const API = localStorage.getItem('apiBase') || 'https://api.github.com';
+const FILES = { wpisy: 'dziennik/wpisy.jsonl', rundy: 'wywiad/pytania.json', aktywnosci: 'dane/strava/aktywnosci.csv', sen: 'dane/garmin/dzienne.csv', zrodla: 'dane/zrodla.json' };
+const SPORT = { Run: 'Bieganie', Ride: 'Rower', GravelRide: 'Gravel', VirtualRide: 'Trenażer', WeightTraining: 'Siłownia', Walk: 'Spacer', Yoga: 'Joga', Swim: 'Pływanie', Workout: 'Trening' };
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const day = (s) => new Date(s.length === 10 ? s + 'T12:00' : s).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+const dur = (sec) => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const store = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+let cfg = load('cfg', null), S = load('cache', null), outbox = load('outbox', []), drafts = load('drafts', {}), busy = false;
+
+// --- GitHub ---
+class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+async function gh(path, opts = {}) {
+  const r = await fetch(`${API}/repos/${cfg.repo}/contents/${path}`, { cache: 'no-store', ...opts, headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', ...(opts.headers || {}) } });
+  if (r.status === 404 && !opts.method) return null;
+  if (!r.ok) throw new HttpError(r.status, r.status === 401 ? 'Token jest nieprawidłowy albo wygasł.' : r.status === 403 ? 'Token nie ma uprawnień do tego repozytorium.' : `GitHub zwrócił błąd ${r.status}.`);
+  return r.json();
+}
+const decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+function encode(text) { const b = new TextEncoder().encode(text); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); }
+async function readText(path) { const f = await gh(`${path}?ref=main`); return f && { text: decode(f.content), sha: f.sha }; }
+function parseCsv(text) {
+  if (!text) return [];
+  const [head, ...rows] = text.trim().split('\n'), keys = head.split(',');
+  return rows.map((r) => { const c = [...r.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => m[1]?.replaceAll('""', '"') ?? m[2]); return Object.fromEntries(keys.map((k, i) => [k, c[i]])); });
+}
+const parseJsonl = (text) => (text || '').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+
+async function refresh() {
+  const [w, r, a, s, z] = await Promise.all(Object.values(FILES).map(readText));
+  S = { wpisy: parseJsonl(w?.text), rundy: r ? JSON.parse(r.text) : [], aktywnosci: parseCsv(a?.text), sen: parseCsv(s?.text), zrodla: z ? JSON.parse(z.text) : [], kiedy: new Date().toISOString() };
+  store('cache', S);
+}
+// Wpisy czekają w kolejce na urządzeniu, dopóki GitHub ich nie przyjmie. Zapis jest idempotentny dzięki id wpisu.
+async function flush() {
+  for (let attempt = 0; outbox.length && attempt < 4; attempt++) {
+    const f = await readText(FILES.wpisy), have = new Set(parseJsonl(f?.text).map((w) => w.id));
+    const add = outbox.filter((w) => !have.has(w.id));
+    if (add.length) {
+      try {
+        await gh(FILES.wpisy, { method: 'PUT', body: JSON.stringify({ message: add.length > 1 ? `Add ${add.length} journal entries` : 'Add journal entry', branch: 'main', content: encode((f?.text || '') + add.map((w) => JSON.stringify(w) + '\n').join('')), ...(f && { sha: f.sha }) }) });
+      } catch (e) { if (e.status === 409 || e.status === 422) continue; throw e; }
+    }
+    outbox = outbox.filter((w) => !add.some((x) => x.id === w.id) && !have.has(w.id)); store('outbox', outbox);
+  }
+}
+async function sync() {
+  if (!cfg || busy) return; busy = true; status();
+  try { await flush(); await refresh(); S.blad = null; }
+  catch (e) { if (S) S.blad = navigator.onLine ? e.message : 'Brak internetu.'; if (e.status === 401 || e.status === 403) openSettings(e.message); }
+  finally { busy = false; render(); }
+}
+
+// --- widok ---
+const all = () => [...(S?.wpisy || []), ...outbox.filter((w) => !(S?.wpisy || []).some((x) => x.id === w.id))];
+const answers = () => Object.fromEntries(all().filter((w) => w.typ === 'wywiad').map((w) => [w.pytanie, w.tekst]));
+const fill = (node, items, empty) => node.replaceChildren(...(items.length ? items : [el('li', 'mute', empty)]));
+function row(left, sub, right, cls) {
+  const li = el('li'), r = el('div', 'row'), a = el('div');
+  a.append(el('div', '', left)); if (sub) a.append(el('div', 'mute', sub));
+  r.append(a, typeof right === 'string' ? el('div', cls || 'mute', right) : right); li.append(r); return li;
+}
+function status() {
+  const s = $('status');
+  if (!cfg) { s.textContent = 'Połącz aplikację z GitHubem.'; s.className = 'warn'; return; }
+  const n = outbox.length, err = S?.blad;
+  s.textContent = busy ? 'Synchronizuję…' : n ? `${n === 1 ? '1 wpis czeka' : `${n} wpisy czekają`} na wysłanie${err ? `: ${err}` : ''}` : err ? `Nie udało się odświeżyć: ${err}` : 'Wszystko zapisane na GitHubie';
+  s.className = n || err ? 'warn' : 'mute';
+}
+function render() {
+  status(); if (!S) return;
+  const ans = answers();
+  fill($('rounds'), S.rundy.map((r) => {
+    const n = r.pytania.filter((p) => ans[`${r.id}/${p.id}`]).length, b = el('button', '', n ? 'Uzupełnij' : 'Zacznij');
+    b.setAttribute('aria-label', `${b.textContent}: ${r.tytul}`); b.onclick = () => openInterview(r.id);
+    return row(r.tytul, `${n} z ${r.pytania.length} odpowiedzi`, b);
+  }), 'Brak pytań.');
+  const names = Object.fromEntries(S.rundy.flatMap((r) => r.pytania.map((p) => [`${r.id}/${p.id}`, p.tekst])));
+  fill($('entries'), all().sort((a, b) => b.zapisano.localeCompare(a.zapisano)).slice(0, 40).map((w) => {
+    const li = el('li'), wait = outbox.some((x) => x.id === w.id) ? ' · czeka na wysłanie' : '';
+    li.append(el('div', 'mute', (w.typ === 'wywiad' ? `${day(w.zapisano)} · Wywiad` : `${day(w.data)} · Komentarz`) + wait));
+    if (w.typ === 'wywiad') li.append(el('strong', '', names[w.pytanie] || w.pytanie));
+    li.append(el('div', 'text', w.tekst)); return li;
+  }), 'Nie ma jeszcze wpisów.');
+  fill($('sleep'), [...S.sen].sort((a, b) => b.data.localeCompare(a.data)).filter((d) => d.sen_s).slice(0, 7).map((d) =>
+    row(day(d.data), [d.tetno_spoczynkowe && `tętno spocz. ${d.tetno_spoczynkowe}`, d.hrv_noc_srednia_ms && `HRV ${d.hrv_noc_srednia_ms} ms`].filter(Boolean).join(' · '), `${dur(d.sen_s)}${d.sen_wynik ? ` · wynik ${d.sen_wynik}` : ''}`)), 'Brak danych o śnie.');
+  fill($('acts'), [...S.aktywnosci].sort((a, b) => b.start_lokalny.localeCompare(a.start_lokalny)).slice(0, 7).map((a) => {
+    const km = Number(a.dystans_km);
+    return row(SPORT[a.sport] || a.sport, day(a.start_lokalny), km ? `${km.toLocaleString('pl-PL', { maximumFractionDigits: 1 })} km · ${dur(a.czas_ruchu_s)}` : dur(a.czas_ruchu_s));
+  }), 'Nie ma jeszcze treningów.');
+  fill($('sources'), S.zrodla.map((z) => row(z.nazwa, z.opis, z.status, z.ok ? '' : 'warn')), 'Brak informacji.');
+}
+
+// --- formularze ---
+const showError = (d, msg) => { const p = d.querySelector('[role=alert]'); p.textContent = msg; p.hidden = !msg; };
+function questions() {
+  const r = S.rundy.find((x) => x.id === $('round').value), ans = answers();
+  $('questions').replaceChildren(...r.pytania.map((p) => {
+    const key = `${r.id}/${p.id}`, l = el('label', '', p.tekst), t = el('textarea');
+    if (p.podpowiedz) l.append(el('span', 'mute', p.podpowiedz));
+    t.value = drafts[key] ?? ans[key] ?? ''; t.oninput = () => { drafts[key] = t.value; store('drafts', drafts); };
+    l.append(t); return l;
+  }));
+}
+function openInterview(id) {
+  if (!S?.rundy.length) return;
+  const ans = answers();
+  $('round').replaceChildren(...S.rundy.map((r) => new Option(r.tytul, r.id)));
+  $('round').value = id || (S.rundy.find((r) => r.pytania.some((p) => !ans[`${r.id}/${p.id}`])) || S.rundy[0]).id;
+  questions(); showError($('interview'), ''); $('interview').showModal();
+}
+function openSettings(msg) {
+  $('repo').value = cfg?.repo || ''; $('token').value = '';
+  $('closeSettings').hidden = !cfg; showError($('settings'), msg || '');
+  if (!$('settings').open) $('settings').showModal();
+}
+function queue(list) {
+  const now = new Date().toISOString();
+  outbox.push(...list.map((w) => ({ id: crypto.randomUUID(), zapisano: now, ...w }))); store('outbox', outbox);
+  render(); sync();
+}
+document.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => b.dataset.act === 'interview' ? openInterview() : ($('cdate').value ||= new Date().toLocaleDateString('sv-SE'), $('ctext').value = drafts._comment || '', showError($('comment'), ''), $('comment').showModal()); });
+document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog').close(); });
+$('settings').addEventListener('cancel', (e) => { if (!cfg) e.preventDefault(); });
+$('round').onchange = questions;
+$('ctext').oninput = () => { drafts._comment = $('ctext').value; store('drafts', drafts); };
+$('openSettings').onclick = () => openSettings();
+$('interview').querySelector('form').onsubmit = (e) => {
+  e.preventDefault(); const ans = answers();
+  const list = Object.entries(drafts).filter(([k, v]) => k !== '_comment' && v.trim() && v.trim() !== ans[k]).map(([pytanie, tekst]) => ({ typ: 'wywiad', pytanie, tekst: tekst.trim() }));
+  if (!list.length) return showError($('interview'), 'Wpisz lub zmień co najmniej jedną odpowiedź.');
+  drafts = { _comment: drafts._comment }; store('drafts', drafts); $('interview').close(); queue(list);
+};
+$('comment').querySelector('form').onsubmit = (e) => {
+  e.preventDefault(); const tekst = $('ctext').value.trim(); if (!tekst) return showError($('comment'), 'Wpisz treść komentarza.');
+  queue([{ typ: 'komentarz', data: $('cdate').value, tekst }]); delete drafts._comment; store('drafts', drafts); $('ctext').value = ''; $('cdate').value = ''; $('comment').close();
+};
+$('settings').querySelector('form').onsubmit = async (e) => {
+  e.preventDefault(); const d = $('settings'), b = d.querySelector('button.main');
+  const next = { repo: $('repo').value.trim(), token: $('token').value.trim() }, prev = cfg;
+  b.disabled = true; showError(d, ''); cfg = next;
+  try { await refresh(); store('cfg', cfg); d.close(); sync(); }
+  catch (err) { cfg = prev; showError(d, `Nie udało się połączyć: ${err.message}`); }
+  finally { b.disabled = false; render(); }
+};
+addEventListener('online', sync);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+render(); cfg ? sync() : openSettings();
+</script>
+</body>
+</html>
