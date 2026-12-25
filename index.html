@@ -13,67 +13,129 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:light dark;--bg:#f5f7f6;--card:#fff;--ink:#17211d;--mute:#5c6b64;--line:#dce3df;--acc:#17694a;--on:#fff;--warn:#8f4d00}
-@media(prefers-color-scheme:dark){:root{--bg:#111614;--card:#1a211e;--ink:#e6ece9;--mute:#9aa8a1;--line:#2e3934;--acc:#6fcfa5;--on:#0d1f17;--warn:#f0b264}}
+:root{color-scheme:light dark;--bg:#f5f7f6;--card:#fff;--ink:#17211d;--mute:#5c6b64;--line:#dce3df;--acc:#17694a;--on:#fff;--warn:#8f4d00;--good:#006c10;--bad:#b3261e;--s1:#257de0;--s2:#f47230;--soft:#eef3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#111614;--card:#1a211e;--ink:#e6ece9;--mute:#9aa8a1;--line:#2e3934;--acc:#6fcfa5;--on:#0d1f17;--warn:#f0b264;--good:#6fcf7f;--bad:#f2948c;--s1:#338ced;--s2:#e76624;--soft:#212a26}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:1040px;margin:auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
-h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:18px;margin:0 0 12px}p{margin:0}
+main{max-width:1040px;margin:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+h1{font-size:24px;line-height:1.2;margin:0}h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0}p{margin:0}
 .mute{color:var(--mute);font-size:14px}.warn{color:var(--warn)}
-.actions{display:flex;gap:10px}
-button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
 button.main{background:var(--acc);border-color:var(--acc);color:var(--on)}button:disabled{opacity:.55;cursor:default}
-button.link{border:0;background:none;padding:8px 0;min-height:44px;color:var(--mute);font-weight:400;text-decoration:underline}
+button.link{border:0;background:none;padding:8px 0;color:var(--mute);font-weight:400;text-decoration:underline}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
-.col{display:grid;gap:16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stack{display:grid;gap:14px}
 ul{list-style:none;margin:0;padding:0}li{padding:12px 0;border-top:1px solid var(--line)}li:first-child{border-top:0;padding-top:0}li:last-child{padding-bottom:0}
-.row{display:flex;justify-content:space-between;gap:14px;align-items:center}.row>:last-child{text-align:right;flex-shrink:0}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.row>:last-child{text-align:right;flex-shrink:0}
 .text{white-space:pre-wrap;overflow-wrap:anywhere}
-.bar{position:fixed;left:0;right:0;bottom:0;display:none;gap:10px;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--card);border-top:1px solid var(--line)}
-.bar button{flex:1}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:5}
+nav.tabs button{flex:1;border:0;border-radius:0;background:none;color:var(--mute);font-weight:600;min-height:56px;padding:6px 4px}
+nav.tabs button[aria-selected=true]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+@media(min-width:761px){nav.tabs{position:static;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;padding:0;overflow:hidden}main{padding-bottom:40px}}
+.week{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.week button{min-width:44px;padding:8px 12px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.tile b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.day{display:grid;gap:8px}
+.day>h3{font-size:14px;color:var(--mute);margin-top:6px}
+.day.today>h3{color:var(--acc)}
+.ses{display:flex;gap:12px;align-items:stretch;width:100%;text-align:left;font-weight:400;padding:12px;border-radius:12px}
+.ses .bar{width:4px;border-radius:4px;background:var(--line);flex-shrink:0}
+.ses.done .bar{background:var(--good)}.ses.missed .bar{background:var(--bad)}.ses.req .bar{background:var(--warn)}
+.ses .t{font-weight:600}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);margin-top:4px}
+.extra{font-size:14px;color:var(--mute);padding:2px 0 0 16px}
 dialog{width:min(680px,calc(100vw - 16px));max-height:calc(100dvh - 16px);border:1px solid var(--line);border-radius:16px;padding:0;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
-form{padding:20px;display:grid;gap:18px}label{display:grid;gap:6px;font-weight:600}label .mute{font-weight:400}
-textarea,input,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink)}textarea{resize:vertical;min-height:96px}
-.foot{display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--card);padding:14px 0 calc(2px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+form{padding:20px;display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label .mute{font-weight:400}
+textarea,input,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink)}textarea{resize:vertical;min-height:88px}
+.foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--card);padding:14px 0 calc(2px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 ol{margin:0;padding-left:20px;display:grid;gap:6px}ol li{border:0;padding:0}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}header .actions{display:none}.bar{display:flex}h1{font-size:24px}}
+.steps li{padding:8px 0}.steps .t{font-weight:600}
+.advice{border-left:4px solid var(--acc);padding:10px 12px;background:var(--soft);border-radius:8px}
+.advice.warnbox{border-color:var(--warn)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart .axis{font-size:12px;fill:var(--mute)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 2px 8px #0002;white-space:nowrap}
+.tip i,.legend i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div><h1>Dziennik zdrowia</h1><p class="mute" id="status" role="status">Wczytuję…</p></div>
-    <div class="actions">
-      <button data-act="comment">Dodaj komentarz</button>
-      <button class="main" data-act="interview">Dodaj wywiad</button>
-    </div>
+    <h1>Dziennik zdrowia</h1>
+    <p class="mute" id="status" role="status">Wczytuję…</p>
   </header>
-  <div class="grid">
-    <div class="col">
+  <nav class="tabs" role="tablist" aria-label="Widoki">
+    <button role="tab" data-tab="plan" aria-selected="true">Plan</button>
+    <button role="tab" data-tab="forma" aria-selected="false">Forma</button>
+    <button role="tab" data-tab="zalecenia" aria-selected="false">Zalecenia</button>
+    <button role="tab" data-tab="dziennik" aria-selected="false">Dziennik</button>
+  </nav>
+
+  <div role="tabpanel" id="tab-plan">
+    <div class="week">
+      <button id="prevWeek" aria-label="Poprzedni tydzień">‹</button>
+      <div style="text-align:center"><strong id="weekLabel"></strong><div class="mute" id="weekGoal"></div></div>
+      <button id="nextWeek" aria-label="Następny tydzień">›</button>
+    </div>
+    <div class="sum" id="weekSum"></div>
+    <div class="stack" id="days"></div>
+  </div>
+
+  <div role="tabpanel" id="tab-forma" hidden>
+    <div class="stack">
+      <section><h2>Gotowość na dziś</h2><div id="ready"></div></section>
+      <section>
+        <h2>Forma i zmęczenie</h2>
+        <div class="legend"><span><i style="background:var(--s1)"></i>Forma (42 dni)</span><span><i style="background:var(--s2)"></i>Zmęczenie (7 dni)</span></div>
+        <div class="chart" id="pmc"></div>
+        <p class="mute" id="pmcNote" style="margin-top:8px"></p>
+        <details><summary>Pokaż tabelę</summary><div id="pmcTable"></div></details>
+      </section>
+      <section><h2>Sen, ostatnie noce</h2><ul id="sleep"></ul></section>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="tab-zalecenia" hidden><div class="stack" id="advice"></div></div>
+
+  <div role="tabpanel" id="tab-dziennik" hidden>
+    <div class="stack">
+      <div style="display:flex;gap:10px"><button style="flex:1" data-act="comment">Dodaj komentarz</button><button class="main" style="flex:1" data-act="interview">Wywiad</button></div>
       <section><h2>Wywiad</h2><ul id="rounds"></ul></section>
       <section><h2>Wpisy</h2><ul id="entries"></ul></section>
-    </div>
-    <div class="col">
-      <section><h2>Sen</h2><ul id="sleep"></ul></section>
-      <section><h2>Ostatnie treningi</h2><ul id="acts"></ul></section>
       <section><h2>Źródła danych</h2><ul id="sources"></ul></section>
       <button class="link" id="openSettings">Ustawienia połączenia</button>
     </div>
   </div>
 </main>
-<nav class="bar" aria-label="Szybkie akcje">
-  <button data-act="comment">Komentarz</button>
-  <button class="main" data-act="interview">Wywiad</button>
-</nav>
+
+<dialog id="session" aria-labelledby="sesTitle"><form method="dialog">
+  <div><p class="mute" id="sesMeta"></p><h2 id="sesTitle" style="margin:4px 0 0"></h2></div>
+  <p id="sesDesc"></p>
+  <div id="sesDone"></div>
+  <ul class="steps" id="sesSteps"></ul>
+  <label id="sesNoteWrap">Uwaga do treningu<span class="mute">Opcjonalnie: dlaczego, na kiedy przesunąć</span><textarea id="sesNote" rows="3"></textarea></label>
+  <p class="warn" role="alert" hidden></p>
+  <div class="foot">
+    <button type="button" data-close>Zamknij</button>
+    <button type="button" id="sesSkip">Odpuszczam</button>
+    <button type="button" class="main" id="sesMove">Przesuń</button>
+  </div>
+</form></dialog>
 
 <dialog id="interview" aria-labelledby="ih"><form>
   <h2 id="ih">Wywiad</h2>
   <label>Temat<select id="round"></select></label>
-  <div id="questions" style="display:grid;gap:18px"></div>
+  <div id="questions" style="display:grid;gap:16px"></div>
   <p class="warn" role="alert" hidden></p>
   <div class="foot"><button type="button" data-close>Zamknij</button><button class="main">Zapisz odpowiedzi</button></div>
 </form></dialog>
@@ -88,7 +150,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:6px}ol li{border:0;padding:0}
 
 <dialog id="settings" aria-labelledby="sh"><form>
   <h2 id="sh">Połączenie z GitHubem</h2>
-  <p class="mute">Aplikacja czyta i zapisuje dziennik bezpośrednio w Twoim prywatnym repozytorium. Token zostaje tylko na tym urządzeniu.</p>
+  <p class="mute">Aplikacja czyta i zapisuje dane bezpośrednio w Twoim prywatnym repozytorium. Token zostaje tylko na tym urządzeniu.</p>
   <ol class="mute">
     <li>Na GitHubie wejdź w Settings → Developer settings → Fine-grained tokens → Generate new token.</li>
     <li>W „Repository access” wybierz tylko repozytorium z dziennikiem.</li>
@@ -102,15 +164,23 @@ ol{margin:0;padding-left:20px;display:grid;gap:6px}ol li{border:0;padding:0}
 
 <script>
 const API = localStorage.getItem('apiBase') || 'https://api.github.com';
-const FILES = { wpisy: 'dziennik/wpisy.jsonl', rundy: 'wywiad/pytania.json', aktywnosci: 'dane/strava/aktywnosci.csv', sen: 'dane/garmin/dzienne.csv', zrodla: 'dane/zrodla.json' };
-const SPORT = { Run: 'Bieganie', Ride: 'Rower', GravelRide: 'Gravel', VirtualRide: 'Trenażer', WeightTraining: 'Siłownia', Walk: 'Spacer', Yoga: 'Joga', Swim: 'Pływanie', Workout: 'Trening' };
+const FILES = { wpisy: 'dziennik/wpisy.jsonl', rundy: 'wywiad/pytania.json', plan: 'plan/plan.json', akt: 'dane/garmin/aktywnosci.csv', sen: 'dane/garmin/dzienne.csv', zal: 'zalecenia/zalecenia.json', zrodla: 'dane/zrodla.json' };
+const SPORT = { bieg: 'Bieg', rower: 'Rower', plywanie: 'Pływanie', silownia: 'Siłownia', inne: 'Inne' };
+const FAMILY = (k = '') => /swim/.test(k) ? 'plywanie' : /run/.test(k) ? 'bieg' : /cycl|bik|ride/.test(k) ? 'rower' : /strength/.test(k) ? 'silownia' : 'inne';
+const DAY = 864e5;
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const day = (s) => new Date(s.length === 10 ? s + 'T12:00' : s).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
-const dur = (sec) => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+const iso = (d) => d.toLocaleDateString('sv-SE');
+const parseDay = (s) => new Date(s.slice(0, 10) + 'T12:00');
+const day = (s) => parseDay(s).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+const dur = (sec) => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
+const num = (v, d = 0) => Number(v).toLocaleString('pl-PL', { maximumFractionDigits: d });
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const store = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-let cfg = load('cfg', null), S = load('cache', null), outbox = load('outbox', []), drafts = load('drafts', {}), busy = false;
+const monday = (d) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+let cfg = load('cfg', null), S = load('cache2', null), outbox = load('outbox', []), drafts = load('drafts', {}), busy = false;
+let weekStart = monday(new Date()), weekChosen = false, openSes = null;
 
 // --- GitHub ---
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -129,11 +199,10 @@ function parseCsv(text) {
   return rows.map((r) => { const c = [...r.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => m[1]?.replaceAll('""', '"') ?? m[2]); return Object.fromEntries(keys.map((k, i) => [k, c[i]])); });
 }
 const parseJsonl = (text) => (text || '').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-
 async function refresh() {
-  const [w, r, a, s, z] = await Promise.all(Object.values(FILES).map(readText));
-  S = { wpisy: parseJsonl(w?.text), rundy: r ? JSON.parse(r.text) : [], aktywnosci: parseCsv(a?.text), sen: parseCsv(s?.text), zrodla: z ? JSON.parse(z.text) : [], kiedy: new Date().toISOString() };
-  store('cache', S);
+  const names = Object.keys(FILES), t = await Promise.all(Object.values(FILES).map(readText)), get = (k) => t[names.indexOf(k)]?.text;
+  S = { wpisy: parseJsonl(get('wpisy')), rundy: JSON.parse(get('rundy') || '[]'), plan: JSON.parse(get('plan') || '{"tygodnie":[]}'), akt: parseCsv(get('akt')), sen: parseCsv(get('sen')), zal: JSON.parse(get('zal') || '{"sekcje":[]}'), zrodla: JSON.parse(get('zrodla') || '[]') };
+  store('cache2', S);
 }
 // Wpisy czekają w kolejce na urządzeniu, dopóki GitHub ich nie przyjmie. Zapis jest idempotentny dzięki id wpisu.
 async function flush() {
@@ -141,9 +210,8 @@ async function flush() {
     const f = await readText(FILES.wpisy), have = new Set(parseJsonl(f?.text).map((w) => w.id));
     const add = outbox.filter((w) => !have.has(w.id));
     if (add.length) {
-      try {
-        await gh(FILES.wpisy, { method: 'PUT', body: JSON.stringify({ message: add.length > 1 ? `Add ${add.length} journal entries` : 'Add journal entry', branch: 'main', content: encode((f?.text || '') + add.map((w) => JSON.stringify(w) + '\n').join('')), ...(f && { sha: f.sha }) }) });
-      } catch (e) { if (e.status === 409 || e.status === 422) continue; throw e; }
+      try { await gh(FILES.wpisy, { method: 'PUT', body: JSON.stringify({ message: add.length > 1 ? `Add ${add.length} journal entries` : 'Add journal entry', branch: 'main', content: encode((f?.text || '') + add.map((w) => JSON.stringify(w) + '\n').join('')), ...(f && { sha: f.sha }) }) }); }
+      catch (e) { if (e.status === 409 || e.status === 422) continue; throw e; }
     }
     outbox = outbox.filter((w) => !add.some((x) => x.id === w.id) && !have.has(w.id)); store('outbox', outbox);
   }
@@ -155,14 +223,190 @@ async function sync() {
   finally { busy = false; render(); }
 }
 
-// --- widok ---
+// --- dane pochodne ---
 const all = () => [...(S?.wpisy || []), ...outbox.filter((w) => !(S?.wpisy || []).some((x) => x.id === w.id))];
 const answers = () => Object.fromEntries(all().filter((w) => w.typ === 'wywiad').map((w) => [w.pytanie, w.tekst]));
+const sessions = () => (S?.plan.tygodnie || []).flatMap((t) => t.sesje);
+const matchDone = (s) => S.akt.find((a) => a.start_lokalny.slice(0, 10) === s.data && FAMILY(a.sport) === s.sport);
+function sesState(s) {
+  const done = matchDone(s), req = all().filter((w) => w.typ === 'zmiana' && w.sesja === s.id).pop();
+  if (done) return { cls: 'done', label: 'Wykonany', done };
+  if (s.status === 'odpuszczony') return { cls: 'missed', label: 'Odpuszczony' };
+  if (req) return { cls: 'req', label: req.akcja === 'przesun' ? 'Do przesunięcia' : 'Do odpuszczenia', req };
+  if (s.data < iso(new Date())) return { cls: 'missed', label: 'Niewykonany' };
+  return { cls: '', label: '' };
+}
+
+// --- widok: plan ---
+function renderPlan() {
+  if (!weekChosen) {
+    const from = iso(weekStart), to = iso(addDays(weekStart, 6)), list = sessions();
+    const next = list.map((s) => s.data).filter((d) => d > to).sort()[0];
+    if (!list.some((s) => s.data >= from && s.data <= to) && next) weekStart = monday(parseDay(next));
+  }
+  const from = iso(weekStart), end = addDays(weekStart, 6), to = iso(end), today = iso(new Date());
+  const short = (d) => `${d.getDate()} ${d.toLocaleDateString('pl-PL', { month: 'short' })}`;
+  $('weekLabel').textContent = `${short(weekStart)} – ${short(end)}${from <= today && today <= to ? ' · ten tydzień' : ''}`;
+  const week = S.plan.tygodnie.find((t) => t.od === from);
+  $('weekGoal').textContent = week?.cel || 'Na ten tydzień nie ma jeszcze planu.';
+  const ses = sessions().filter((s) => s.data >= from && s.data <= to);
+  const acts = S.akt.filter((a) => a.start_lokalny.slice(0, 10) >= from && a.start_lokalny.slice(0, 10) <= to);
+  const planned = ses.reduce((t, s) => t + s.minuty * 60, 0), done = acts.reduce((t, a) => t + Number(a.czas_s), 0);
+  $('weekSum').replaceChildren(...[['Plan', planned ? dur(planned) : '–'], ['Wykonane', done ? dur(done) : '–'], ['Treningi', `${ses.filter(matchDone).length} z ${ses.length}`]].map(([k, v]) => { const t = el('div', 'tile'); t.append(el('span', 'mute', k), el('b', '', v)); return t; }));
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(weekStart, i), key = iso(d), box = el('div', 'day' + (key === today ? ' today' : ''));
+    const wd = d.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+    box.append(el('h3', '', wd[0].toUpperCase() + wd.slice(1) + (key === today ? ' · dziś' : '')));
+    const list = ses.filter((s) => s.data === key).sort((a, b) => a.start.localeCompare(b.start)), used = new Set();
+    for (const s of list) {
+      const st = sesState(s), b = el('button', `ses ${st.cls}`), body = el('div');
+      if (st.done) used.add(st.done.id);
+      b.append(el('span', 'bar'), body);
+      body.append(el('div', 'mute', `${s.start} · ${SPORT[s.sport]} · ${dur(s.minuty * 60)}`), el('div', 't', s.tytul));
+      if (st.label) body.append(el('span', 'chip', st.label + (st.done ? ` · ${dur(st.done.czas_s)}` : '')));
+      b.onclick = () => openSession(s);
+      box.append(b);
+    }
+    const extra = acts.filter((a) => a.start_lokalny.slice(0, 10) === key && !used.has(a.id));
+    for (const a of extra) box.append(el('div', 'extra', `Poza planem: ${a.nazwa} · ${dur(a.czas_s)}`));
+    if (!list.length && !extra.length) box.append(el('div', 'extra', 'Odpoczynek'));
+    days.push(box);
+  }
+  $('days').replaceChildren(...days);
+}
+function stepText(k) {
+  if (k.dystans_m) return `${k.powtorzenia ? `${k.powtorzenia} × ${k.dystans_m} m, przerwa ${k.przerwa_s} s` : `${k.dystans_m} m`}${k.opis ? ` · ${k.opis}` : ''}`;
+  const w = (p) => Math.round((p * S.plan.zalozenia.ftp_w) / 100);
+  return `${k.powtorzenia ? `${k.powtorzenia} × ${k.min} min, przerwa ${k.przerwa_min} min` : `${k.min} min`} · ${k.ftp_proc[0]}–${k.ftp_proc[1]}% FTP (${w(k.ftp_proc[0])}–${w(k.ftp_proc[1])} W)`;
+}
+function openSession(s) {
+  openSes = s; const st = sesState(s), d = $('session');
+  $('sesMeta').textContent = `${day(s.data)} · ${s.start} · ${SPORT[s.sport]} · ${dur(s.minuty * 60)} · ${s.urzadzenie}`;
+  $('sesTitle').textContent = s.tytul; $('sesDesc').textContent = s.opis;
+  const items = s.kroki ? s.kroki.map((k) => [k.nazwa, stepText(k)])
+    : s.cwiczenia ? s.cwiczenia.map((e) => [e.nazwa, `${e.serie} × ${e.powtorzenia}, przerwa ${e.przerwa_s} s`])
+    : s.bieg ? [['Rozgrzewka', `${s.bieg.rozgrzewka_min} min marszu`], ['Bieg', `${s.bieg.bieg_min} min, tętno ${s.bieg.tetno[0]}–${s.bieg.tetno[1]}`], ['Schłodzenie', `${s.bieg.schlodzenie_min} min marszu`]] : [];
+  $('sesSteps').replaceChildren(...items.map(([a, b]) => { const li = el('li'); li.append(el('div', 't', a), el('div', 'mute', b)); return li; }));
+  const info = $('sesDone');
+  if (st.done) {
+    const a = st.done, box = el('div', 'advice');
+    box.append(el('strong', '', `Wykonany: ${a.nazwa}`), el('div', 'mute', [dur(a.czas_s), a.dystans_m > 0 && `${num(a.dystans_m / 1000, 1)} km`, a.tetno_srednie && `tętno ${num(a.tetno_srednie)}`, a.moc_srednia_w && `moc ${num(a.moc_srednia_w)} W`, a.obciazenie && `obciążenie ${num(a.obciazenie)}`].filter(Boolean).join(' · ')));
+    info.replaceChildren(box);
+  } else if (st.req) info.replaceChildren(el('div', 'advice warnbox', `Zgłoszone: ${st.label.toLowerCase()}. Agent zmieni kalendarz Google i Garmina przy najbliższej aktualizacji planu.`));
+  else info.replaceChildren(el('p', 'mute', `Trening czeka na ${s.urzadzenie} (kalendarz Garmina) i jest w kalendarzu Google.`));
+  const canChange = !st.done && !st.req && s.status !== 'odpuszczony';
+  ['sesSkip', 'sesMove', 'sesNoteWrap'].forEach((id) => { $(id).hidden = !canChange; });
+  $('sesNote').value = ''; showError(d, ''); d.showModal();
+}
+function requestChange(akcja) {
+  queue([{ typ: 'zmiana', sesja: openSes.id, akcja, data: openSes.data, tekst: $('sesNote').value.trim() || (akcja === 'przesun' ? 'Przesuń na kolejny wolny termin.' : 'Odpuszczam ten trening.') }]);
+  $('session').close();
+}
+
+// --- widok: forma ---
+function pmcSeries() {
+  const loads = {};
+  for (const a of S.akt) { const k = a.start_lokalny.slice(0, 10); loads[k] = (loads[k] || 0) + (Number(a.obciazenie) || 0); }
+  const keys = Object.keys(loads).sort(); if (!keys.length) return [];
+  const out = []; let ctl = 0, atl = 0;
+  for (let d = parseDay(keys[0]), end = parseDay(iso(new Date())); d <= end; d = addDays(d, 1)) {
+    const k = iso(d), l = loads[k] || 0;
+    ctl += (l - ctl) / 42; atl += (l - atl) / 7;
+    out.push({ k, ctl, atl, tsb: ctl - atl, l });
+  }
+  return out;
+}
+function renderPmc() {
+  const full = pmcSeries(), data = full.slice(-56), box = $('pmc');
+  if (data.length < 2) { box.replaceChildren(el('p', 'mute', 'Za mało danych.')); $('pmcNote').textContent = ''; $('pmcTable').replaceChildren(); return; }
+  const W = 640, H = 220, L = 34, R = 110, T = 10, B = 26;
+  const max = Math.ceil(Math.max(...data.map((p) => Math.max(p.ctl, p.atl))) / 20) * 20 || 20;
+  const x = (i) => L + (i / (data.length - 1)) * (W - L - R), y = (v) => T + (1 - v / max) * (H - T - B);
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  const mk = (t, a, txt) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Wykres formy i zmęczenia z ostatnich 8 tygodni. Wartości są w tabeli pod wykresem.');
+  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; svg.append(mk('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' }), mk('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, num(v))); }
+  [0, Math.floor((data.length - 1) / 2), data.length - 1].forEach((i, n) => svg.append(mk('text', { x: x(i), y: H - 6, 'text-anchor': ['start', 'middle', 'end'][n], class: 'axis' }, day(data[i].k))));
+  const last = data[data.length - 1], series = [['ctl', 'var(--s1)', 'Forma'], ['atl', 'var(--s2)', 'Zmęczenie']];
+  let ly = series.map(([k]) => y(last[k]));
+  if (Math.abs(ly[0] - ly[1]) < 16) { const mid = (ly[0] + ly[1]) / 2, s = ly[0] <= ly[1] ? -8 : 8; ly = [mid + s, mid - s]; }
+  series.forEach(([k, c, n], i) => {
+    svg.append(mk('path', { d: data.map((p, j) => `${j ? 'L' : 'M'}${x(j).toFixed(1)},${y(p[k]).toFixed(1)}`).join(''), fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    svg.append(mk('text', { x: W - R + 8, y: ly[i] + 4, class: 'axis', style: 'fill:var(--ink)' }, `${n} ${num(last[k])}`));
+  });
+  const hair = mk('line', { y1: T, y2: H - B, stroke: 'var(--mute)', 'stroke-width': 1, visibility: 'hidden' });
+  const dots = series.map(([, c]) => mk('circle', { r: 5, fill: c, stroke: 'var(--card)', 'stroke-width': 2, visibility: 'hidden' }));
+  const hit = mk('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' });
+  svg.append(hair, ...dots, hit);
+  const tip = el('div', 'tip'); tip.hidden = true;
+  const show = (ev) => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * (W / r.width);
+    const i = Math.max(0, Math.min(data.length - 1, Math.round(((sx - L) / (W - L - R)) * (data.length - 1)))), p = data[i];
+    hair.setAttribute('x1', x(i)); hair.setAttribute('x2', x(i)); hair.setAttribute('visibility', 'visible');
+    series.forEach(([k], j) => { dots[j].setAttribute('cx', x(i)); dots[j].setAttribute('cy', y(p[k])); dots[j].setAttribute('visibility', 'visible'); });
+    tip.replaceChildren(el('div', 'mute', day(p.k)), ...series.map(([k, c, n]) => { const d = el('div'), key = el('i'); key.style.background = c; d.append(key, el('strong', '', num(p[k])), document.createTextNode(` ${n}`)); return d; }));
+    tip.hidden = false; const px = (x(i) / W) * r.width; tip.style.left = `${Math.max(0, Math.min(px + 12, r.width - tip.offsetWidth))}px`; tip.style.top = '0px';
+  };
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+  hit.addEventListener('pointerleave', () => { tip.hidden = true; hair.setAttribute('visibility', 'hidden'); dots.forEach((d) => d.setAttribute('visibility', 'hidden')); });
+  box.replaceChildren(svg, tip);
+  const tsb = last.tsb;
+  $('pmcNote').textContent = `Bilans (forma minus zmęczenie): ${num(tsb)}. ${tsb < -20 ? 'Duże zmęczenie: przyda się lżejszy dzień.' : tsb < -5 ? 'Normalne zmęczenie treningowe.' : 'Świeżość: dobry moment na mocniejszy trening.'} Wartości liczone z obciążenia treningowego Garmina za ${full.length} dni, więc na razie forma jest zaniżona.`;
+  const tbl = el('table'), hd = el('tr'); ['Dzień', 'Obciążenie', 'Forma', 'Zmęczenie', 'Bilans'].forEach((h) => hd.append(el('th', '', h))); tbl.append(hd);
+  [...data].reverse().slice(0, 28).forEach((p) => { const tr = el('tr'); [day(p.k), num(p.l), num(p.ctl), num(p.atl), num(p.tsb)].forEach((v) => tr.append(el('td', '', v))); tbl.append(tr); });
+  $('pmcTable').replaceChildren(tbl);
+}
+function renderReady() {
+  const nights = [...S.sen].filter((d) => d.sen_s).sort((a, b) => a.data.localeCompare(b.data)), box = $('ready');
+  if (!nights.length) { box.replaceChildren(el('p', 'mute', 'Brak danych z Garmina.')); $('sleep').replaceChildren(); return; }
+  const last = nights[nights.length - 1], prev = nights.slice(-31, -1);
+  const avg = (k) => { const v = prev.map((d) => Number(d[k])).filter(Boolean); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
+  const hrvA = avg('hrv_noc_srednia_ms'), rhrA = avg('tetno_spoczynkowe'), flags = [];
+  if (last.sen_s / 3600 < 6) flags.push(`sen ${dur(last.sen_s)}`);
+  if (hrvA && Number(last.hrv_noc_srednia_ms) < hrvA * 0.9) flags.push('HRV wyraźnie poniżej średniej');
+  if (rhrA && Number(last.tetno_spoczynkowe) > rhrA + 5) flags.push('tętno spoczynkowe wyraźnie powyżej średniej');
+  const todays = sessions().filter((s) => s.data === iso(new Date()));
+  const advice = el('div', 'advice' + (flags.length ? ' warnbox' : ''));
+  advice.append(el('strong', '', flags.length ? 'Dziś lżej' : 'Trening według planu'),
+    el('div', '', flags.length ? `Powód: ${flags.join(', ')}. Mocny trening zamień na spokojny i skróć go o jedną trzecią.` : todays.length ? `Dziś: ${todays.map((s) => s.tytul).join(', ')}.` : 'Dziś nie masz zaplanowanego treningu.'));
+  const tiles = el('div', 'sum'); tiles.style.margin = '12px 0';
+  [['Sen', dur(last.sen_s), last.sen_wynik ? `wynik ${last.sen_wynik}` : ''], ['HRV', last.hrv_noc_srednia_ms ? `${last.hrv_noc_srednia_ms} ms` : '–', hrvA ? `śr. 30 dni ${num(hrvA)}` : ''], ['Tętno spocz.', last.tetno_spoczynkowe || '–', rhrA ? `śr. 30 dni ${num(rhrA)}` : '']]
+    .forEach(([k, v, s]) => { const t = el('div', 'tile'); t.append(el('span', 'mute', k), el('b', '', v), el('span', 'mute', s)); tiles.append(t); });
+  box.replaceChildren(el('p', 'mute', `Ostatnia noc z danymi: ${day(last.data)}${last.gotowosc_wynik ? ` · gotowość Garmin ${last.gotowosc_wynik}` : ''}`), advice, tiles,
+    el('p', 'mute', 'Zasada automatyczna: sen poniżej 6 h, HRV o ponad 10% niższe albo tętno spoczynkowe o ponad 5 uderzeń wyższe niż średnia z 30 dni.'));
+  $('sleep').replaceChildren(...[...nights].reverse().slice(0, 7).map((d) => row(day(d.data), [d.tetno_spoczynkowe && `tętno ${d.tetno_spoczynkowe}`, d.hrv_noc_srednia_ms && `HRV ${d.hrv_noc_srednia_ms} ms`].filter(Boolean).join(' · '), `${dur(d.sen_s)}${d.sen_wynik ? ` · ${d.sen_wynik}` : ''}`)));
+}
+
+// --- widok: zalecenia i dziennik ---
+function renderAdvice() {
+  $('advice').replaceChildren(el('p', 'mute', `${S.zal.uwaga || ''} Aktualizacja: ${S.zal.aktualizacja ? day(S.zal.aktualizacja) : '–'}.`),
+    ...S.zal.sekcje.map((s) => { const sec = el('section'), ul = el('ul'); sec.append(el('h2', '', s.tytul), ul); s.punkty.forEach((p) => ul.append(el('li', '', p))); return sec; }));
+}
 const fill = (node, items, empty) => node.replaceChildren(...(items.length ? items : [el('li', 'mute', empty)]));
 function row(left, sub, right, cls) {
   const li = el('li'), r = el('div', 'row'), a = el('div');
   a.append(el('div', '', left)); if (sub) a.append(el('div', 'mute', sub));
   r.append(a, typeof right === 'string' ? el('div', cls || 'mute', right) : right); li.append(r); return li;
+}
+function renderJournal() {
+  const ans = answers();
+  fill($('rounds'), S.rundy.map((r) => {
+    const n = r.pytania.filter((p) => ans[`${r.id}/${p.id}`]).length, b = el('button', '', n ? 'Uzupełnij' : 'Zacznij');
+    b.setAttribute('aria-label', `${b.textContent}: ${r.tytul}`); b.onclick = () => openInterview(r.id);
+    return row(r.tytul, `${n} z ${r.pytania.length} odpowiedzi`, b);
+  }), 'Brak pytań.');
+  const names = Object.fromEntries(S.rundy.flatMap((r) => r.pytania.map((p) => [`${r.id}/${p.id}`, p.tekst])));
+  const titles = Object.fromEntries(sessions().map((s) => [s.id, s.tytul]));
+  fill($('entries'), all().sort((a, b) => b.zapisano.localeCompare(a.zapisano)).slice(0, 40).map((w) => {
+    const li = el('li'), wait = outbox.some((x) => x.id === w.id) ? ' · czeka na wysłanie' : '';
+    const head = w.typ === 'wywiad' ? 'Wywiad' : w.typ === 'zmiana' ? (w.akcja === 'przesun' ? 'Prośba o przesunięcie' : 'Odpuszczony trening') : 'Komentarz';
+    li.append(el('div', 'mute', `${day(w.data || w.zapisano)} · ${head}${wait}`));
+    if (w.typ === 'wywiad') li.append(el('strong', '', names[w.pytanie] || w.pytanie));
+    if (w.typ === 'zmiana') li.append(el('strong', '', titles[w.sesja] || w.sesja));
+    li.append(el('div', 'text', w.tekst)); return li;
+  }), 'Nie ma jeszcze wpisów.');
+  fill($('sources'), S.zrodla.map((z) => row(z.nazwa, z.opis, z.status, z.ok ? '' : 'warn')), 'Brak informacji.');
 }
 function status() {
   const s = $('status');
@@ -172,27 +416,8 @@ function status() {
   s.className = n || err ? 'warn' : 'mute';
 }
 function render() {
-  status(); if (!S) return;
-  const ans = answers();
-  fill($('rounds'), S.rundy.map((r) => {
-    const n = r.pytania.filter((p) => ans[`${r.id}/${p.id}`]).length, b = el('button', '', n ? 'Uzupełnij' : 'Zacznij');
-    b.setAttribute('aria-label', `${b.textContent}: ${r.tytul}`); b.onclick = () => openInterview(r.id);
-    return row(r.tytul, `${n} z ${r.pytania.length} odpowiedzi`, b);
-  }), 'Brak pytań.');
-  const names = Object.fromEntries(S.rundy.flatMap((r) => r.pytania.map((p) => [`${r.id}/${p.id}`, p.tekst])));
-  fill($('entries'), all().sort((a, b) => b.zapisano.localeCompare(a.zapisano)).slice(0, 40).map((w) => {
-    const li = el('li'), wait = outbox.some((x) => x.id === w.id) ? ' · czeka na wysłanie' : '';
-    li.append(el('div', 'mute', (w.typ === 'wywiad' ? `${day(w.zapisano)} · Wywiad` : `${day(w.data)} · Komentarz`) + wait));
-    if (w.typ === 'wywiad') li.append(el('strong', '', names[w.pytanie] || w.pytanie));
-    li.append(el('div', 'text', w.tekst)); return li;
-  }), 'Nie ma jeszcze wpisów.');
-  fill($('sleep'), [...S.sen].sort((a, b) => b.data.localeCompare(a.data)).filter((d) => d.sen_s).slice(0, 7).map((d) =>
-    row(day(d.data), [d.tetno_spoczynkowe && `tętno spocz. ${d.tetno_spoczynkowe}`, d.hrv_noc_srednia_ms && `HRV ${d.hrv_noc_srednia_ms} ms`].filter(Boolean).join(' · '), `${dur(d.sen_s)}${d.sen_wynik ? ` · wynik ${d.sen_wynik}` : ''}`)), 'Brak danych o śnie.');
-  fill($('acts'), [...S.aktywnosci].sort((a, b) => b.start_lokalny.localeCompare(a.start_lokalny)).slice(0, 7).map((a) => {
-    const km = Number(a.dystans_km);
-    return row(SPORT[a.sport] || a.sport, day(a.start_lokalny), km ? `${km.toLocaleString('pl-PL', { maximumFractionDigits: 1 })} km · ${dur(a.czas_ruchu_s)}` : dur(a.czas_ruchu_s));
-  }), 'Nie ma jeszcze treningów.');
-  fill($('sources'), S.zrodla.map((z) => row(z.nazwa, z.opis, z.status, z.ok ? '' : 'warn')), 'Brak informacji.');
+  status(); if (!S || !S.plan) return;
+  for (const f of [renderPlan, renderReady, renderPmc, renderAdvice, renderJournal]) { try { f(); } catch (e) { console.error(e); } }
 }
 
 // --- formularze ---
@@ -223,9 +448,24 @@ function queue(list) {
   outbox.push(...list.map((w) => ({ id: crypto.randomUUID(), zapisano: now, ...w }))); store('outbox', outbox);
   render(); sync();
 }
-document.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => b.dataset.act === 'interview' ? openInterview() : ($('cdate').value ||= new Date().toLocaleDateString('sv-SE'), $('ctext').value = drafts._comment || '', showError($('comment'), ''), $('comment').showModal()); });
+function tab(name) {
+  document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  document.querySelectorAll('[role=tabpanel]').forEach((p) => { p.hidden = p.id !== `tab-${name}`; });
+  localStorage.setItem('tab', name); scrollTo(0, 0);
+}
+document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => tab(b.dataset.tab); });
+document.querySelectorAll('[data-act]').forEach((b) => {
+  b.onclick = () => {
+    if (b.dataset.act === 'interview') return openInterview();
+    $('cdate').value ||= iso(new Date()); $('ctext').value = drafts._comment || ''; showError($('comment'), ''); $('comment').showModal();
+  };
+});
 document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog').close(); });
 $('settings').addEventListener('cancel', (e) => { if (!cfg) e.preventDefault(); });
+$('prevWeek').onclick = () => { weekChosen = true; weekStart = addDays(weekStart, -7); renderPlan(); };
+$('nextWeek').onclick = () => { weekChosen = true; weekStart = addDays(weekStart, 7); renderPlan(); };
+$('sesMove').onclick = () => requestChange('przesun');
+$('sesSkip').onclick = () => requestChange('odpusc');
 $('round').onchange = questions;
 $('ctext').oninput = () => { drafts._comment = $('ctext').value; store('drafts', drafts); };
 $('openSettings').onclick = () => openSettings();
@@ -250,7 +490,7 @@ $('settings').querySelector('form').onsubmit = async (e) => {
 addEventListener('online', sync);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-render(); cfg ? sync() : openSettings();
+tab(localStorage.getItem('tab') || 'plan'); render(); cfg ? sync() : openSettings();
 </script>
 </body>
 </html>
