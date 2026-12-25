@@ -170,6 +170,12 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;
   <div id="sesApprove"></div>
   <div id="sesDone" class="stack" style="gap:8px"></div>
   <ul class="steps" id="sesSteps"></ul>
+  <div id="sesTime" class="stack" style="gap:8px">
+    <h3>Zmień termin</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Dzień<input type="date" id="sesNewDate"></label><label>Godzina<input type="time" id="sesNewTime" step="300"></label></div>
+    <button type="button" id="sesTimeSave">Zapisz nowy termin</button>
+    <p class="mute">Możesz też przesunąć trening w kalendarzu Google. Automat przeniesie zmianę do aplikacji i Garmina.</p>
+  </div>
   <label id="sesNoteWrap">Uwaga do treningu<span class="mute">Opcjonalnie: dlaczego, na kiedy przesunąć</span><textarea id="sesNote" rows="3"></textarea></label>
   <p class="warn" role="alert" hidden></p>
   <div class="foot">
@@ -320,13 +326,14 @@ const answers = () => Object.fromEntries(all().filter((w) => w.typ === 'wywiad')
 const sessions = () => (S?.plan.tygodnie || []).flatMap((t) => t.sesje);
 const handled = (id) => all().some((w) => w.dotyczy === id) || sessions().some((x) => (x.zmiany || []).some((z) => z.wpis === id)) || (S?.sup.suplementy || []).some((x) => (x.wpisy || []).includes(id));
 const pendingFor = (s, typ) => all().filter((w) => w.typ === typ && w.sesja === s.id && !handled(w.id));
+const effective = (s) => { const t = pendingFor(s, 'zmiana').filter((w) => w.akcja === 'termin').pop(); return t ? { ...s, data: t.na_data, start: t.na_start, termin: t } : s; };
 const matchDone = (s) => S.akt.find((a) => a.start_lokalny.slice(0, 10) === s.data && FAMILY(a.sport) === s.sport);
 const needsApproval = (s) => (s.sport === 'silownia' || s.sport === 'plywanie') && !s.akceptacja;
 function sesState(s) {
   const done = matchDone(s), req = pendingFor(s, 'zmiana').pop();
   if (done) return { cls: 'done', label: 'Wykonany', done };
   if (s.status === 'odpuszczony') return { cls: 'missed', label: 'Odpuszczony' };
-  if (req) return { cls: 'req', label: req.akcja === 'przesun' ? 'Do przesunięcia' : 'Do odpuszczenia', req };
+  if (req) return { cls: 'req', label: req.akcja === 'termin' ? `Nowy termin ${dayShort(req.na_data)} ${req.na_start}, czeka na automat` : req.akcja === 'przesun' ? 'Do przesunięcia' : 'Do odpuszczenia', req };
   if (s.data < iso(new Date())) return { cls: 'missed', label: 'Niewykonany' };
   return { cls: '', label: '' };
 }
@@ -344,7 +351,7 @@ function renderPlan() {
   $('weekLabel').textContent = `${dayShort(from)} – ${dayShort(to)}${from <= today && today <= to ? ' · ten tydzień' : ''}`;
   const week = S.plan.tygodnie.find((t) => t.od === from);
   $('weekGoal').textContent = week?.cel || 'Na ten tydzień nie ma jeszcze planu.';
-  const ses = sessions().filter((s) => s.data >= from && s.data <= to), acts = actsBetween(from, to);
+  const ses = sessions().map(effective).filter((s) => s.data >= from && s.data <= to), acts = actsBetween(from, to);
   const planned = ses.reduce((t, s) => t + s.minuty * 60, 0), done = acts.reduce((t, a) => t + Number(a.czas_s), 0);
   $('weekSum').replaceChildren(...[['Plan', planned ? dur(planned) : '–'], ['Wykonane', done ? dur(done) : '–'], ['Treningi', `${ses.filter(matchDone).length} z ${ses.length}`]].map(([k, v]) => tile(k, v)));
   const days = [];
@@ -404,13 +411,14 @@ function openSession(s) {
     const a = st.done, box = el('div', 'advice');
     box.append(el('strong', '', `Wykonany: ${a.nazwa}`), el('div', 'mute', [dur(a.czas_s), a.dystans_m > 0 && `${num(a.dystans_m / 1000, 1)} km`, a.tetno_srednie && `tętno ${num(a.tetno_srednie)}`, a.moc_srednia_w && `moc ${num(a.moc_srednia_w)} W`, a.obciazenie && `obciążenie ${num(a.obciazenie)}`].filter(Boolean).join(' · ')));
     info.append(box);
-  } else if (st.req) info.append(el('div', 'advice warnbox', `Zgłoszone: ${st.label.toLowerCase()}. Automat zmieni kalendarz Google i Garmina przy najbliższym uruchomieniu.`));
+  } else if (st.req) info.append(el('div', 'advice warnbox', st.req.akcja === 'termin' ? `Nowy termin: ${day(st.req.na_data)}, ${st.req.na_start}. Automat zmieni kalendarz Google i Garmina w ciągu godziny.` : `Zgłoszone: ${st.label.toLowerCase()}. Automat zmieni kalendarz Google i Garmina przy najbliższym uruchomieniu.`));
   else if (s.garmin?.workout_id) info.append(el('p', 'mute', `Trening jest na ${s.urzadzenie} (kalendarz Garmina) i w kalendarzu Google.`));
   else info.append(el('p', 'mute', `Trening jest w kalendarzu Google. Na ${s.urzadzenie} trafi po zatwierdzeniu.`));
   for (const z of s.zmiany || []) info.append(el('p', 'mute', `Zmiana ${day(z.kiedy)}: ${z.z} → ${z.na}. ${z.powod || ''}`));
   for (const w of all().filter((w) => w.zrodlo === 'automat' && w.dotyczy && (w.dotyczy === s.id || all().some((r) => r.id === w.dotyczy && r.sesja === s.id)))) info.append(el('p', 'mute', `Automat: ${w.tekst}`));
-  const canChange = editable(s) && !st.req;
-  ['sesSkip', 'sesMove', 'sesNoteWrap'].forEach((id) => { $(id).hidden = !canChange; });
+  const canChange = editable(s) && !(st.req && st.req.akcja !== 'termin');
+  ['sesSkip', 'sesMove', 'sesNoteWrap', 'sesTime'].forEach((id) => { $(id).hidden = !canChange; });
+  if (!d.open) { $('sesNewDate').value = s.data; $('sesNewTime').value = s.start; $('sesNewDate').min = iso(new Date()); }
   $('sesOk').hidden = !(canChange && needsApproval(s) && !okPending);
   $('sesNote').value = ''; showError(d, ''); if (!d.open) d.showModal();
 }
@@ -763,7 +771,7 @@ function status() {
 function render() {
   status(); if (!S || !S.plan || !S.cw) return;
   for (const f of [renderPlan, renderProgress, renderReady, renderSleep, renderPmc, renderSupplements, renderAdvice, renderJournal]) { try { f(); } catch (e) { console.error(e); } }
-  if ($('session').open && openSes) { const s = sessions().find((x) => x.id === openSes.id); if (s) openSession(s); }
+  if ($('session').open && openSes) { const s = sessions().find((x) => x.id === openSes.id); if (s) openSession(effective(s)); }
 }
 
 // --- formularze ---
@@ -813,6 +821,15 @@ $('nextWeek').onclick = () => { weekChosen = true; weekStart = addDays(weekStart
 $('prevProg').onclick = () => { progStart = addDays(progStart, -7); renderProgress(); };
 $('nextProg').onclick = () => { progStart = addDays(progStart, 7); renderProgress(); };
 $('sesMove').onclick = () => requestChange('przesun');
+$('sesTimeSave').onclick = () => {
+  const na_data = $('sesNewDate').value, na_start = $('sesNewTime').value, d = $('session');
+  if (!na_data || !na_start) return showError(d, 'Wybierz dzień i godzinę.');
+  if (na_data < iso(new Date())) return showError(d, 'Nowy termin nie może być w przeszłości.');
+  const s = sessions().find((x) => x.id === openSes.id);
+  if (na_data === s.data && na_start === s.start) return showError(d, 'To jest obecny termin.');
+  queue([{ typ: 'zmiana', akcja: 'termin', sesja: s.id, data: s.data, z: `${s.data} ${s.start}`, na_data, na_start, tekst: $('sesNote').value.trim() || `Nowy termin: ${day(na_data)}, ${na_start}.` }]);
+  showError(d, '');
+};
 $('sesSkip').onclick = () => requestChange('odpusc');
 $('sesOk').onclick = () => { queue([{ typ: 'akceptacja', sesja: openSes.id, data: openSes.data, tekst: `Zatwierdzam: ${openSes.tytul}${pendingFor(openSes, 'korekta').length ? ' (z poprawkami)' : ''}` }]); };
 $('scanBtn').onclick = openScan;
