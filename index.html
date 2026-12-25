@@ -227,9 +227,10 @@ async function sync() {
 const all = () => [...(S?.wpisy || []), ...outbox.filter((w) => !(S?.wpisy || []).some((x) => x.id === w.id))];
 const answers = () => Object.fromEntries(all().filter((w) => w.typ === 'wywiad').map((w) => [w.pytanie, w.tekst]));
 const sessions = () => (S?.plan.tygodnie || []).flatMap((t) => t.sesje);
+const handled = (id) => all().some((w) => w.dotyczy === id) || sessions().some((x) => (x.zmiany || []).some((z) => z.wpis === id));
 const matchDone = (s) => S.akt.find((a) => a.start_lokalny.slice(0, 10) === s.data && FAMILY(a.sport) === s.sport);
 function sesState(s) {
-  const done = matchDone(s), req = all().filter((w) => w.typ === 'zmiana' && w.sesja === s.id).pop();
+  const done = matchDone(s), req = all().filter((w) => w.typ === 'zmiana' && w.sesja === s.id && !handled(w.id)).pop();
   if (done) return { cls: 'done', label: 'Wykonany', done };
   if (s.status === 'odpuszczony') return { cls: 'missed', label: 'Odpuszczony' };
   if (req) return { cls: 'req', label: req.akcja === 'przesun' ? 'Do przesunięcia' : 'Do odpuszczenia', req };
@@ -293,8 +294,11 @@ function openSession(s) {
     const a = st.done, box = el('div', 'advice');
     box.append(el('strong', '', `Wykonany: ${a.nazwa}`), el('div', 'mute', [dur(a.czas_s), a.dystans_m > 0 && `${num(a.dystans_m / 1000, 1)} km`, a.tetno_srednie && `tętno ${num(a.tetno_srednie)}`, a.moc_srednia_w && `moc ${num(a.moc_srednia_w)} W`, a.obciazenie && `obciążenie ${num(a.obciazenie)}`].filter(Boolean).join(' · ')));
     info.replaceChildren(box);
-  } else if (st.req) info.replaceChildren(el('div', 'advice warnbox', `Zgłoszone: ${st.label.toLowerCase()}. Agent zmieni kalendarz Google i Garmina przy najbliższej aktualizacji planu.`));
+  } else if (st.req) info.replaceChildren(el('div', 'advice warnbox', `Zgłoszone: ${st.label.toLowerCase()}. Automat zmieni kalendarz Google i Garmina przy najbliższym uruchomieniu (codziennie o 7:00 i 20:30).`));
   else info.replaceChildren(el('p', 'mute', `Trening czeka na ${s.urzadzenie} (kalendarz Garmina) i jest w kalendarzu Google.`));
+  const notes = all().filter((w) => w.zrodlo === 'automat' && w.dotyczy && (w.dotyczy === s.id || all().some((r) => r.id === w.dotyczy && r.sesja === s.id)));
+  for (const z of s.zmiany || []) info.append(el('p', 'mute', `Przesunięty ${day(z.kiedy)}: z ${z.z} na ${z.na}. ${z.powod || ''}`));
+  for (const w of notes) info.append(el('p', 'mute', `Automat: ${w.tekst}`));
   const canChange = !st.done && !st.req && s.status !== 'odpuszczony';
   ['sesSkip', 'sesMove', 'sesNoteWrap'].forEach((id) => { $(id).hidden = !canChange; });
   $('sesNote').value = ''; showError(d, ''); d.showModal();
@@ -400,7 +404,7 @@ function renderJournal() {
   const titles = Object.fromEntries(sessions().map((s) => [s.id, s.tytul]));
   fill($('entries'), all().sort((a, b) => b.zapisano.localeCompare(a.zapisano)).slice(0, 40).map((w) => {
     const li = el('li'), wait = outbox.some((x) => x.id === w.id) ? ' · czeka na wysłanie' : '';
-    const head = w.typ === 'wywiad' ? 'Wywiad' : w.typ === 'zmiana' ? (w.akcja === 'przesun' ? 'Prośba o przesunięcie' : 'Odpuszczony trening') : 'Komentarz';
+    const head = w.zrodlo === 'automat' ? 'Automat planu' : w.typ === 'wywiad' ? 'Wywiad' : w.typ === 'zmiana' ? (w.akcja === 'przesun' ? 'Prośba o przesunięcie' : 'Odpuszczony trening') : 'Komentarz';
     li.append(el('div', 'mute', `${day(w.data || w.zapisano)} · ${head}${wait}`));
     if (w.typ === 'wywiad') li.append(el('strong', '', names[w.pytanie] || w.pytanie));
     if (w.typ === 'zmiana') li.append(el('strong', '', titles[w.sesja] || w.sesja));
