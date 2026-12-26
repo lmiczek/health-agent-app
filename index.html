@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17694a">
+<meta name="theme-color" content="#3a5bff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Zdrowie">
 <meta name="referrer" content="no-referrer">
@@ -13,14 +13,19 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:light dark;--bg:#f5f7f6;--card:#fff;--ink:#17211d;--mute:#5c6b64;--line:#dce3df;--acc:#17694a;--on:#fff;--warn:#8f4d00;--good:#006c10;--bad:#b3261e;--s1:#257de0;--s2:#f47230;--soft:#eef3f0}
-@media(prefers-color-scheme:dark){:root{--bg:#111614;--card:#1a211e;--ink:#e6ece9;--mute:#9aa8a1;--line:#2e3934;--acc:#6fcfa5;--on:#0d1f17;--warn:#f0b264;--good:#6fcf7f;--bad:#f2948c;--s1:#338ced;--s2:#e76624;--soft:#212a26}}
+:root{color-scheme:light dark;--bg:#f3f6fd;--card:#fff;--ink:#111a2e;--mute:#56627a;--line:#dde4f0;--acc:#3a5bff;--acc2:#9b3dff;--on:#fff;--soft:#eef2ff;
+--good:#0a7f3f;--warn:#b45309;--bad:#c81e1e;--good-f:#1fbf62;--ok-f:#9bd22f;--warn-f:#ffa31a;--bad-f:#ff4d4f;--good-bg:#e6f9ee;--ok-bg:#f3fadf;--warn-bg:#fff4e2;--bad-bg:#ffeceb;
+--rower:#3a7bff;--bieg:#ff7a1a;--plywanie:#00b8d9;--silownia:#d63ad6;--inne:#8a94a6;--z1:#9aa8bf;--z2:#22c55e;--z3:#facc15;--z4:#fb8c00;--z5:#ef4444;--s1:#257de0;--s2:#f47230}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1220;--card:#161d2e;--ink:#e8edf7;--mute:#9aa6bd;--line:#283249;--acc:#6f8bff;--acc2:#b67bff;--on:#0b1020;--soft:#1d2640;
+--good:#5fdc8f;--warn:#ffb454;--bad:#ff7b7b;--good-f:#2fd174;--ok-f:#a6dd3c;--warn-f:#ffae2e;--bad-f:#ff5c5c;--good-bg:#12301f;--ok-bg:#242f12;--warn-bg:#33260f;--bad-bg:#3a1618;
+--rower:#5b93ff;--bieg:#ff8c3a;--plywanie:#22cbe8;--silownia:#e35ee3;--s1:#338ced;--s2:#e76624}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:1040px;margin:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px;padding:16px;border-radius:16px;color:#fff;background:linear-gradient(120deg,#3a5bff,#8b2ff0)}header .mute{color:#ffffffe0}header button.link{color:#fff}
 h1{font-size:24px;line-height:1.2;margin:0}h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0}p{margin:0}
-.mute{color:var(--mute);font-size:14px}.warn{color:var(--warn)}
+.mute{color:var(--mute);font-size:14px}.warn{color:var(--warn)}.good{color:var(--good)}.bad{color:var(--bad)}
+h2::before{content:"";display:inline-block;width:4px;height:16px;border-radius:2px;background:linear-gradient(var(--acc),var(--acc2));margin-right:8px;vertical-align:-2px}
 button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button.main{background:var(--acc);border-color:var(--acc);color:var(--on)}button:disabled{opacity:.55;cursor:default}
 button.link{border:0;background:none;padding:8px 0;color:var(--mute);font-weight:400;text-decoration:underline}
@@ -38,17 +43,23 @@ nav.tabs button[aria-selected=true]{color:var(--acc);box-shadow:inset 0 3px 0 va
 .week button{min-width:44px;padding:8px 12px}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.sum.four{grid-template-columns:repeat(2,1fr)}
 @media(min-width:600px){.sum.four{grid-template-columns:repeat(4,1fr)}}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.tile{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;padding:10px 12px;min-width:0}
+.tile.lv-good{background:var(--good-bg);border-color:var(--good-f)}.tile.lv-ok{background:var(--ok-bg);border-color:var(--ok-f)}.tile.lv-warn{background:var(--warn-bg);border-color:var(--warn-f)}.tile.lv-bad{background:var(--bad-bg);border-color:var(--bad-f)}
+.badge{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;color:#10172a;white-space:nowrap}
+.badge.lv-good{background:var(--good-f)}.badge.lv-ok{background:var(--ok-f)}.badge.lv-warn{background:var(--warn-f)}.badge.lv-bad{background:var(--bad-f)}
 .tile b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
 .day{display:grid;gap:8px}
 .day>h3{font-size:14px;color:var(--mute);margin-top:6px}
 .day.today>h3{color:var(--acc)}
 .ses{display:flex;gap:12px;align-items:stretch;width:100%;text-align:left;font-weight:400;padding:12px;border-radius:12px;justify-content:flex-start}
-.ses .bar{width:4px;border-radius:4px;background:var(--line);flex-shrink:0}
-.ses.done .bar{background:var(--good)}.ses.missed .bar{background:var(--bad)}.ses.req .bar{background:var(--warn)}
+.ses .bar{width:6px;border-radius:4px;background:var(--sp,var(--line));flex-shrink:0}
+.ses{border-color:color-mix(in srgb,var(--sp,var(--line)) 35%,var(--line))}.ses.missed,.ses.skip{opacity:.75}
+.sp{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sp);margin-right:6px;vertical-align:0}
 .t{font-weight:600}
 .chip{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);margin:4px 4px 0 0}
-.chip.warn{color:var(--warn)}
+.chip.warn{color:var(--warn);background:var(--warn-bg)}.chip.good{color:var(--good);background:var(--good-bg)}.chip.bad{color:var(--bad);background:var(--bad-bg)}
+.chip.z{color:#10172a}.chip.z1{background:var(--z1)}.chip.z2{background:var(--z2)}.chip.z3{background:var(--z3)}.chip.z4{background:var(--z4)}.chip.z5{background:var(--z5)}
+.step.z1,.step.z2,.step.z3,.step.z4,.step.z5{border-left-width:6px}.step.z1{border-left-color:var(--z1)}.step.z2{border-left-color:var(--z2)}.step.z3{border-left-color:var(--z3)}.step.z4{border-left-color:var(--z4)}.step.z5{border-left-color:var(--z5)}
 .extra{font-size:14px;color:var(--mute);padding:2px 0 0 16px}
 dialog{width:min(680px,calc(100vw - 16px));max-height:calc(100dvh - 16px);border:1px solid var(--line);border-radius:16px;padding:0;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
@@ -60,7 +71,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:6px}ol li{border:0;padding:0}
 .step{width:100%;text-align:left;font-weight:400;justify-content:space-between;gap:12px;padding:10px 12px}
 .step .go{color:var(--mute);font-size:20px}
 .advice{border-left:4px solid var(--acc);padding:10px 12px;background:var(--soft);border-radius:8px}
-.advice.warnbox{border-color:var(--warn)}
+.advice.warnbox{border-color:var(--warn-f);background:var(--warn-bg)}.advice.goodbox{border-color:var(--good-f);background:var(--good-bg)}.advice.badbox{border-color:var(--bad-f);background:var(--bad-bg)}
 .chart{position:relative}
 .chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
 .chart .axis{font-size:12px;fill:var(--mute)}
@@ -72,7 +83,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center}
 .meter{display:grid;grid-template-columns:minmax(84px,auto) 1fr auto;gap:4px 10px;align-items:center;font-size:14px}
 .meter .track{height:10px;border-radius:4px;background:var(--soft);overflow:hidden;position:relative}
-.meter .fill{height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.meter .fill{height:100%;background:var(--fc,var(--acc));border-radius:0 4px 4px 0}
 .meter .val{font-variant-numeric:tabular-nums;color:var(--mute);text-align:right}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px}.thumbs img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .photos img{max-width:100%;border-radius:8px;border:1px solid var(--line)}
@@ -123,7 +134,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;
       <section>
         <h2>Sen: analiza i trendy</h2>
         <div class="sum four" id="sleepTiles"></div>
-        <div class="legend"><span><i style="background:var(--s1);height:10px;width:10px;border-radius:2px"></i>Sen w nocy (h)</span><span><i style="background:var(--mute)"></i>Cel 7 h</span></div>
+        <div class="legend"><span><i style="background:var(--good-f);height:10px;width:10px;border-radius:2px"></i>✓ 7 h i więcej</span><span><i style="background:var(--warn-f);height:10px;width:10px;border-radius:2px"></i>! 6–7 h</span><span><i style="background:var(--bad-f);height:10px;width:10px;border-radius:2px"></i>✕ poniżej 6 h</span><span><i style="background:var(--mute)"></i>Cel 7 h</span></div>
         <div class="chart" id="sleepChart"></div>
         <ul id="sleepTrends" style="margin-top:12px"></ul>
         <h3 style="margin:16px 0 8px">Długość snu według dnia tygodnia</h3>
@@ -298,7 +309,7 @@ function parseCsv(text) {
 const parseJsonl = (text) => (text || '').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 async function refresh() {
   const names = Object.keys(FILES), t = await Promise.all(Object.values(FILES).map(readText)), get = (k) => t[names.indexOf(k)]?.text, json = (k, d) => JSON.parse(get(k) || d);
-  S = { wpisy: parseJsonl(get('wpisy')), rundy: json('rundy', '[]'), plan: json('plan', '{"tygodnie":[]}'), cw: json('cw', '{"cwiczenia":{}}').cwiczenia, akt: parseCsv(get('akt')), sen: parseCsv(get('sen')), zal: json('zal', '{"sekcje":[]}'), sup: json('sup', '{"suplementy":[]}'), pods: json('pods', '{"dni":{},"tygodnie":{}}'), zrodla: json('zrodla', '[]') };
+  S = { wpisy: parseJsonl(get('wpisy')), rundy: json('rundy', '[]'), plan: json('plan', '{"tygodnie":[]}'), cw: json('cw', '{"cwiczenia":{}}').cwiczenia, akt: dedupeActs(parseCsv(get('akt'))), sen: parseCsv(get('sen')), zal: json('zal', '{"sekcje":[]}'), sup: json('sup', '{"suplementy":[]}'), pods: json('pods', '{"dni":{},"tygodnie":{}}'), zrodla: json('zrodla', '[]') };
   store('cache3', S);
 }
 // Wpisy czekają w kolejce na urządzeniu, dopóki GitHub ich nie przyjmie. Zapis jest idempotentny dzięki id wpisu.
@@ -327,6 +338,19 @@ const sessions = () => (S?.plan.tygodnie || []).flatMap((t) => t.sesje);
 const handled = (id) => all().some((w) => w.dotyczy === id) || sessions().some((x) => (x.zmiany || []).some((z) => z.wpis === id)) || (S?.sup.suplementy || []).some((x) => (x.wpisy || []).includes(id));
 const pendingFor = (s, typ) => all().filter((w) => w.typ === typ && w.sesja === s.id && !handled(w.id));
 const effective = (s) => { const t = pendingFor(s, 'zmiana').filter((w) => w.akcja === 'termin').pop(); return t ? { ...s, data: t.na_data, start: t.na_start, termin: t } : s; };
+// Ta sama jazda nagrana naraz zegarkiem i Edge'em: jeden trening, nie dwa.
+// Zostaje zapis z większym obciążeniem (zwykle z tętnem), a brakującą moc bierzemy z drugiego.
+function dedupeActs(list) {
+  const out = [], t = (a) => Date.parse(a.start_lokalny);
+  for (const a of [...list].sort((x, y) => t(x) - t(y))) {
+    const twin = out.find((b) => FAMILY(b.sport) === FAMILY(a.sport) && Math.abs(t(b) - t(a)) < 10 * 60e3 && Math.abs(Number(b.czas_s) - Number(a.czas_s)) < 0.2 * Number(a.czas_s));
+    if (!twin) { out.push({ ...a }); continue; }
+    const [keep, other] = (Number(a.obciazenie) || 0) > (Number(twin.obciazenie) || 0) ? [{ ...a }, twin] : [twin, a];
+    for (const k of ['moc_srednia_w', 'moc_znormalizowana_w', 'tetno_srednie', 'tetno_max']) if (!keep[k] && other[k]) keep[k] = other[k];
+    out[out.indexOf(twin)] = keep;
+  }
+  return out;
+}
 const matchDone = (s) => S.akt.find((a) => a.start_lokalny.slice(0, 10) === s.data && FAMILY(a.sport) === s.sport);
 const needsApproval = (s) => (s.sport === 'silownia' || s.sport === 'plywanie') && !s.akceptacja;
 function sesState(s) {
@@ -361,11 +385,14 @@ function renderPlan() {
     box.append(el('h3', '', wd[0].toUpperCase() + wd.slice(1) + (key === today ? ' · dziś' : '')));
     const list = ses.filter((s) => s.data === key).sort((a, b) => a.start.localeCompare(b.start)), used = new Set();
     for (const s of list) {
-      const st = sesState(s), b = el('button', `ses ${st.cls}`), body = el('div');
+      const st = sesState(s), b = el('button', `ses ${st.cls}`), body = el('div'), z = sesZone(s);
+      b.style.setProperty('--sp', `var(--${s.sport})`);
       if (st.done) used.add(st.done.id);
       b.type = 'button'; b.append(el('span', 'bar'), body);
-      body.append(el('div', 'mute', `${s.start} · ${SPORT[s.sport]} · ${dur(s.minuty * 60)}`), el('div', 't', s.tytul));
-      if (st.label) body.append(el('span', 'chip', st.label + (st.done ? ` · ${dur(st.done.czas_s)}` : '')));
+      const meta = el('div', 'mute'); meta.append(el('span', 'sp'), document.createTextNode(`${s.start} · ${SPORT[s.sport]} · ${dur(s.minuty * 60)}`));
+      body.append(meta, el('div', 't', s.tytul));
+      if (z) body.append(el('span', `chip z z${z}`, ZONE[z]));
+      if (st.label) body.append(el('span', `chip ${st.cls === 'done' ? 'good' : st.cls === 'missed' ? 'bad' : 'warn'}`, (st.cls === 'done' ? '✓ ' : st.cls === 'missed' ? '✕ ' : '') + st.label + (st.done ? ` · ${dur(st.done.czas_s)}` : '')));
       if (!st.done && needsApproval(s)) body.append(el('span', 'chip warn', pendingFor(s, 'akceptacja').length ? 'Zatwierdzony, czeka na automat' : 'Do sprawdzenia i zatwierdzenia'));
       b.onclick = () => openSession(s);
       box.append(b);
@@ -376,14 +403,25 @@ function renderPlan() {
   }
   $('days').replaceChildren(...days);
 }
-function tile(k, v, sub) { const t = el('div', 'tile'); t.append(el('span', 'mute', k), el('b', '', v)); if (sub) t.append(el('span', 'mute', sub)); return t; }
+// Poziomy: kolor + ikona + słowo, nigdy sam kolor.
+const LV = { good: ['✓', 'dobrze'], ok: ['•', 'w normie'], warn: ['!', 'uwaga'], bad: ['✕', 'słabo'] };
+const badge = (lv, word) => el('span', `badge lv-${lv}`, `${LV[lv][0]} ${word || LV[lv][1]}`);
+function tile(k, v, sub, lv, word) { const t = el('div', 'tile' + (lv ? ` lv-${lv}` : '')); t.append(el('span', 'mute', k), el('b', '', v)); if (sub) t.append(el('span', 'mute', sub)); if (lv) { t.append(el('br'), badge(lv, word)); } return t; }
+const lvSleep = (s) => !Number(s) ? null : s >= 7 * 3600 ? 'good' : s >= 6 * 3600 ? 'warn' : 'bad';
+const lvScore = (v) => !Number(v) ? null : v >= 80 ? 'good' : v >= 60 ? 'warn' : 'bad';
+const lvPct = (p) => p >= 90 ? 'good' : p >= 70 ? 'ok' : p >= 50 ? 'warn' : 'bad';
+const lvFill = (lv) => lv ? `var(--${lv}-f)` : 'var(--acc)';
+const zone = (p) => p < 56 ? 1 : p <= 75 ? 2 : p <= 90 ? 3 : p <= 105 ? 4 : 5;
+const ZONE = ['', 'Z1 regeneracja', 'Z2 tlenowo', 'Z3 tempo', 'Z4 próg', 'Z5 VO2max'];
+const zoneOf = (r) => zone(Math.floor((r[0] + r[1]) / 2));
+const sesZone = (s) => s.kroki?.some((k) => k.ftp_proc) ? Math.max(...s.kroki.filter((k) => k.ftp_proc).map((k) => zoneOf(k.ftp_proc))) : s.bieg ? 2 : 0;
 function stepText(k) {
   if (k.dystans_m) return `${k.powtorzenia ? `${k.powtorzenia} × ${k.dystans_m} m, przerwa ${k.przerwa_s} s` : `${k.dystans_m} m`}${k.opis ? ` · ${k.opis}` : ''}`;
   const w = (p) => Math.round((p * S.plan.zalozenia.ftp_w) / 100);
   return `${k.powtorzenia ? `${k.powtorzenia} × ${k.min} min, przerwa ${k.przerwa_min} min` : `${k.min} min`} · ${k.ftp_proc[0]}–${k.ftp_proc[1]}% FTP (${w(k.ftp_proc[0])}–${w(k.ftp_proc[1])} W)`;
 }
 function sessionItems(s) {
-  if (s.kroki) return s.kroki.map((k, i) => ({ i, key: k.cwiczenie, name: k.nazwa, sub: stepText(k) }));
+  if (s.kroki) return s.kroki.map((k, i) => ({ i, key: k.cwiczenie, name: k.nazwa, sub: stepText(k), z: k.ftp_proc ? zoneOf(k.ftp_proc) : 0 }));
   if (s.cwiczenia) return s.cwiczenia.map((e, i) => ({ i, key: e.cwiczenie, name: e.nazwa, sub: `${e.serie} × ${e.powtorzenia}, przerwa ${e.przerwa_s} s` }));
   if (s.bieg) return [['Rozgrzewka', `${s.bieg.rozgrzewka_min} min marszu`], ['Bieg', `${s.bieg.bieg_min} min, tętno ${s.bieg.tetno[0]}–${s.bieg.tetno[1]}`], ['Schłodzenie', `${s.bieg.schlodzenie_min} min marszu`]].map(([name, sub], i) => ({ i, name, sub }));
   return [];
@@ -398,8 +436,9 @@ function openSession(s) {
   if (needsApproval(s) && editable(s)) appr.append(el('div', 'advice warnbox', okPending ? 'Zatwierdzone. Automat wyśle trening na zegarek przy najbliższym uruchomieniu.' : 'Kliknij ćwiczenie, żeby zobaczyć, jak je wykonać, i w razie potrzeby je zamienić albo usunąć. Potem zatwierdź trening. Bez zatwierdzenia automat i tak wyśle go na zegarek wieczorem dzień wcześniej.'));
   else if (s.akceptacja) appr.append(el('p', 'mute', `Zatwierdzony ${day(s.akceptacja)}.`));
   $('sesSteps').replaceChildren(...sessionItems(s).map((it) => {
-    const li = el('li'), b = el('button', 'step'), txt = el('div');
+    const li = el('li'), b = el('button', 'step' + (it.z ? ` z${it.z}` : '')), txt = el('div');
     b.type = 'button'; txt.append(el('div', 't', it.name), el('div', 'mute', it.sub));
+    if (it.z) txt.append(el('span', `chip z z${it.z}`, ZONE[it.z]));
     for (const f of fixes.filter((f) => f.pozycja === it.i)) txt.append(el('span', 'chip warn', f.akcja === 'zamien' ? `Zamiana na: ${S.cw[f.na]?.nazwa || f.na}` : f.akcja === 'usun' ? 'Do usunięcia' : `Uwaga: ${f.tekst}`));
     b.append(txt);
     if (it.key && S.cw[it.key]) { b.append(el('span', 'go', '›')); b.setAttribute('aria-label', `${it.name}: jak wykonać`); b.onclick = () => openExercise(s, it, it.key); }
@@ -474,8 +513,8 @@ function weekStats(from) {
   const sl = nights().filter((n) => n.data >= from && n.data <= to).map((n) => Number(n.sen_s));
   return { from, to, ses, acts, due, done, moved, skipped, missed, loadSum, time, planned: ses.reduce((t, s) => t + s.minuty * 60, 0), sleep: mean(sl) };
 }
-function meterRow(box, label, value, max, text) {
-  const tr = el('div', 'track'), f = el('div', 'fill'); f.style.width = `${Math.min(100, max ? (value / max) * 100 : 0)}%`; tr.append(f);
+function meterRow(box, label, value, max, text, color) {
+  const tr = el('div', 'track'), f = el('div', 'fill'); if (color) f.style.setProperty('--fc', color); f.style.width = `${Math.min(100, max ? (value / max) * 100 : 0)}%`; tr.append(f);
   tr.setAttribute('role', 'img'); tr.setAttribute('aria-label', `${label}: ${text}`);
   box.append(el('span', '', label), tr, el('span', 'val', text));
 }
@@ -484,19 +523,19 @@ function renderProgress() {
   $('progLabel').textContent = `${dayShort(w.from)} – ${dayShort(w.to)}${w.from <= today && today <= w.to ? ' · ten tydzień' : ''}`;
   const prev = [1, 2, 3, 4].map((i) => weekStats(iso(addDays(progStart, -7 * i)))), prevLoad = mean(prev.map((p) => p.loadSum));
   const box = $('progWeek'); box.replaceChildren();
-  const tiles = el('div', 'sum four');
+  const tiles = el('div', 'sum four'), loadCh = prevLoad ? ((w.loadSum - prevLoad) / prevLoad) * 100 : 0;
   tiles.append(
-    tile('Wykonanie planu', w.due.length ? `${Math.round((w.done.length / w.due.length) * 100)}%` : '–', w.due.length ? `${w.done.length} z ${w.due.length} do dziś` : 'brak treningów do dziś'),
+    tile('Wykonanie planu', w.due.length ? `${Math.round((w.done.length / w.due.length) * 100)}%` : '–', w.due.length ? `${w.done.length} z ${w.due.length} do dziś` : 'brak treningów do dziś', w.due.length ? lvPct((w.done.length / w.due.length) * 100) : null),
     tile('Czas', dur(w.time), w.planned ? `plan ${dur(w.planned)}` : 'bez planu'),
-    tile('Obciążenie', num(w.loadSum), prevLoad ? `${signed(((w.loadSum - prevLoad) / prevLoad) * 100, '%')} vs 4 tyg.` : ''),
-    tile('Sen średnio', w.sleep ? dur(w.sleep) : '–', ''));
+    tile('Obciążenie', num(w.loadSum), prevLoad ? `${signed(loadCh, '%')} vs 4 tyg.` : '', prevLoad ? (loadCh > 30 ? 'bad' : loadCh > 15 ? 'warn' : loadCh < -30 ? 'ok' : 'good') : null, prevLoad ? (loadCh > 30 ? 'za duży skok' : loadCh > 15 ? 'szybki wzrost' : loadCh < -30 ? 'lżej' : 'równo') : ''),
+    tile('Sen średnio', w.sleep ? dur(w.sleep) : '–', '', lvSleep(w.sleep)));
   box.append(tiles);
   const flags = [w.moved && `przesunięte: ${w.moved}`, w.skipped && `odpuszczone: ${w.skipped}`, w.missed && `niewykonane: ${w.missed}`, w.acts.length > w.done.length && `poza planem: ${w.acts.length - w.done.length}`].filter(Boolean);
   if (flags.length) box.append(el('p', 'mute', flags.join(' · ')));
   const sports = el('div', 'meter'); sports.style.marginTop = '12px';
   for (const sp of ['rower', 'bieg', 'plywanie', 'silownia']) {
     const plan = w.ses.filter((s) => s.sport === sp).reduce((t, s) => t + s.minuty * 60, 0), done = w.acts.filter((a) => FAMILY(a.sport) === sp).reduce((t, a) => t + Number(a.czas_s), 0);
-    if (plan || done) meterRow(sports, SPORT[sp], done, Math.max(plan, done), `${dur(done)}${plan ? ` z ${dur(plan)}` : ''}`);
+    if (plan || done) meterRow(sports, SPORT[sp], done, Math.max(plan, done), `${dur(done)}${plan ? ` z ${dur(plan)}` : ''}`, `var(--${sp})`);
   }
   if (sports.children.length) box.append(sports);
   const text = S.pods.tygodnie?.[from];
@@ -506,9 +545,9 @@ function renderProgress() {
     const ses = w.ses.filter((s) => s.data === key), acts = w.acts.filter((a) => a.start_lokalny.slice(0, 10) === key);
     const wd = parseDay(key).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
     li.append(el('div', 't', wd[0].toUpperCase() + wd.slice(1)));
-    if (n && Number(n.sen_s)) li.append(el('div', 'mute', `Sen ${dur(n.sen_s)}${n.sen_wynik ? `, wynik ${n.sen_wynik}` : ''}${n.hrv_noc_srednia_ms ? ` · HRV ${n.hrv_noc_srednia_ms} ms` : ''}${n.tetno_spoczynkowe ? ` · tętno spocz. ${n.tetno_spoczynkowe}` : ''}`));
+    if (n && Number(n.sen_s)) { const m = el('div', 'mute'); m.append(badge(lvSleep(n.sen_s), `sen ${dur(n.sen_s)}`), document.createTextNode(` ${n.sen_wynik ? `wynik ${n.sen_wynik}` : ''}${n.hrv_noc_srednia_ms ? ` · HRV ${n.hrv_noc_srednia_ms} ms` : ''}${n.tetno_spoczynkowe ? ` · tętno spocz. ${n.tetno_spoczynkowe}` : ''}`)); li.append(m); }
     const chips = el('div');
-    for (const s of ses) { const st = sesState(s); chips.append(el('span', `chip${st.cls === 'missed' || st.cls === 'req' ? ' warn' : ''}`, `${s.tytul}: ${st.label || (key > today ? 'zaplanowany' : 'dziś')}`)); }
+    for (const s of ses) { const st = sesState(s); chips.append(el('span', `chip ${st.cls === 'done' ? 'good' : st.cls === 'missed' ? 'bad' : st.cls === 'req' ? 'warn' : ''}`, `${st.cls === 'done' ? '✓ ' : st.cls === 'missed' ? '✕ ' : ''}${s.tytul}: ${st.label || (key > today ? 'zaplanowany' : 'dziś')}`)); }
     for (const a of acts.filter((a) => !ses.some((s) => matchDone(s) === a))) chips.append(el('span', 'chip', `Poza planem: ${a.nazwa} · ${dur(a.czas_s)}`));
     if (!ses.length && !acts.length) chips.append(el('span', 'mute', 'Bez treningu'));
     li.append(chips);
@@ -517,8 +556,8 @@ function renderProgress() {
   }));
   const weeks = [...Array(8)].map((_, i) => weekStats(iso(addDays(monday(new Date()), -7 * (7 - i))))), maxT = Math.max(...weeks.map((x) => Math.max(x.time, x.planned)), 1);
   const m = el('div', 'meter');
-  weeks.forEach((x) => meterRow(m, dayShort(x.from), x.time, maxT, `${dur(x.time)}${x.planned ? ` · plan ${dur(x.planned)}` : ''}${x.due.length ? ` · ${x.done.length}/${x.due.length}` : ''}`));
-  $('progWeeks').replaceChildren(m, el('p', 'mute', 'Pasek: czas treningu w tygodniu. Plan i liczba wykonanych treningów pojawiają się od tygodni, które były zaplanowane w aplikacji.'));
+  weeks.forEach((x) => meterRow(m, dayShort(x.from), x.time, maxT, `${dur(x.time)}${x.planned ? ` · plan ${dur(x.planned)}` : ''}${x.due.length ? ` · ${x.done.length}/${x.due.length}` : ''}`, x.due.length ? lvFill(lvPct((x.done.length / x.due.length) * 100)) : null));
+  $('progWeeks').replaceChildren(m, el('p', 'mute', 'Pasek: czas treningu w tygodniu. W tygodniach z planem kolor pokazuje wykonanie: zielony od 90%, żółtozielony od 70%, pomarańczowy od 50%, czerwony poniżej. Niebieski: tydzień bez planu.'));
   const last28 = actsBetween(iso(addDays(new Date(), -27)), today);
   const longest = Math.max(0, ...last28.filter((a) => FAMILY(a.sport) === 'rower').map((a) => Number(a.czas_s)));
   const swims = weekStats(iso(monday(new Date()))).acts.filter((a) => FAMILY(a.sport) === 'plywanie').length;
@@ -582,6 +621,7 @@ function renderPmc() {
     return [el('div', 'mute', day(p.k)), ...series.map(([k, c, n]) => { const d = el('div'), key = el('i'); key.style.background = c; d.append(key, el('strong', '', num(p[k])), document.createTextNode(` ${n}`)); return d; })];
   }, () => { hair.setAttribute('visibility', 'hidden'); dots.forEach((d) => d.setAttribute('visibility', 'hidden')); }, L, R, T, H, B, W);
   const tsb = last.tsb;
+  $('pmcNote').className = tsb < -20 ? 'advice badbox' : tsb < -5 ? 'advice warnbox' : 'advice goodbox';
   $('pmcNote').textContent = `Bilans (forma minus zmęczenie): ${num(tsb)}. ${tsb < -20 ? 'Duże zmęczenie: przyda się lżejszy dzień.' : tsb < -5 ? 'Normalne zmęczenie treningowe.' : 'Świeżość: dobry moment na mocniejszy trening.'} Wartości liczone z obciążenia treningowego Garmina za ${full.length} dni, więc na razie forma jest zaniżona.`;
   const tbl = el('table'), hd = el('tr'); ['Dzień', 'Obciążenie', 'Forma', 'Zmęczenie', 'Bilans'].forEach((h) => hd.append(el('th', '', h))); tbl.append(hd);
   [...data].reverse().slice(0, 28).forEach((p) => { const tr = el('tr'); [day(p.k), num(p.l), num(p.ctl), num(p.atl), num(p.tsb)].forEach((v) => tr.append(el('td', '', v))); tbl.append(tr); });
@@ -597,11 +637,13 @@ function renderReady() {
   if (hrvA && Number(last.hrv_noc_srednia_ms) < hrvA * 0.9) flags.push('HRV wyraźnie poniżej średniej');
   if (rhrA && Number(last.tetno_spoczynkowe) > rhrA + 5) flags.push('tętno spoczynkowe wyraźnie powyżej średniej');
   const todays = sessions().filter((s) => s.data === iso(new Date()));
-  const advice = el('div', 'advice' + (flags.length ? ' warnbox' : ''));
+  const advice = el('div', 'advice ' + (flags.length ? 'warnbox' : 'goodbox'));
   advice.append(el('strong', '', flags.length ? 'Dziś lżej' : 'Trening według planu'),
     el('div', '', flags.length ? `Powód: ${flags.join(', ')}. Mocny trening zamień na spokojny i skróć go o jedną trzecią.` : todays.length ? `Dziś: ${todays.map((s) => s.tytul).join(', ')}.` : 'Dziś nie masz zaplanowanego treningu.'));
   const tiles = el('div', 'sum'); tiles.style.margin = '12px 0';
-  tiles.append(tile('Sen', dur(last.sen_s), last.sen_wynik ? `wynik ${last.sen_wynik}` : ''), tile('HRV', last.hrv_noc_srednia_ms ? `${last.hrv_noc_srednia_ms} ms` : '–', hrvA ? `śr. 30 dni ${num(hrvA)}` : ''), tile('Tętno spocz.', last.tetno_spoczynkowe || '–', rhrA ? `śr. 30 dni ${num(rhrA)}` : ''));
+  const hv = Number(last.hrv_noc_srednia_ms), rh = Number(last.tetno_spoczynkowe);
+  const hrvLv = hv && hrvA ? (hv >= hrvA * 0.95 ? 'good' : hv >= hrvA * 0.9 ? 'warn' : 'bad') : null, rhrLv = rh && rhrA ? (rh <= rhrA + 2 ? 'good' : rh <= rhrA + 5 ? 'warn' : 'bad') : null;
+  tiles.append(tile('Sen', dur(last.sen_s), last.sen_wynik ? `wynik ${last.sen_wynik}` : '', lvSleep(last.sen_s)), tile('HRV', hv ? `${hv} ms` : '–', hrvA ? `śr. 30 dni ${num(hrvA)}` : '', hrvLv), tile('Tętno spocz.', rh || '–', rhrA ? `śr. 30 dni ${num(rhrA)}` : '', rhrLv));
   box.replaceChildren(el('p', 'mute', `Ostatnia noc z danymi: ${day(last.data)}${last.gotowosc_wynik ? ` · gotowość Garmin ${last.gotowosc_wynik}` : ''}`), advice, tiles,
     el('p', 'mute', 'Zasada automatyczna: sen poniżej 6 h, HRV o ponad 10% niższe albo tętno spoczynkowe o ponad 5 uderzeń wyższe niż średnia z 30 dni.'));
 }
@@ -615,42 +657,43 @@ function renderSleep() {
   const sc = (a) => mean(a.map((n) => Number(n.sen_wynik)).filter(Boolean));
   const bed = (a) => mean(a.map(bedMin).filter((v) => v != null));
   const enough = last30.filter((n) => n.sen_s >= 7 * 3600).length;
-  $('sleepTiles').replaceChildren(tile('Średnio 7 nocy', dur(h(last7)), sc(last7) ? `wynik ${num(sc(last7))}` : ''), tile('Średnio 30 nocy', dur(h(last30)), sc(last30) ? `wynik ${num(sc(last30))}` : ''),
-    tile('Noce od 7 h', `${enough} z ${last30.length}`, 'ostatnie 30 nocy'), tile('Zasypiasz średnio', bed(last30) != null ? clock(bed(last30)) : '–', 'ostatnie 30 nocy'));
+  const bm = bed(last30), bedLv = bm == null ? null : bm <= 11.5 * 60 ? 'good' : bm <= 12.5 * 60 ? 'warn' : 'bad';
+  $('sleepTiles').replaceChildren(tile('Średnio 7 nocy', dur(h(last7)), sc(last7) ? `wynik ${num(sc(last7))}` : '', lvSleep(h(last7))), tile('Średnio 30 nocy', dur(h(last30)), sc(last30) ? `wynik ${num(sc(last30))}` : '', lvSleep(h(last30))),
+    tile('Noce od 7 h', `${enough} z ${last30.length}`, 'ostatnie 30 nocy', enough >= 20 ? 'good' : enough >= 12 ? 'warn' : 'bad'), tile('Zasypiasz średnio', bm != null ? clock(bm) : '–', 'ostatnie 30 nocy', bedLv, bedLv === 'good' ? 'przed 23:30' : bedLv === 'warn' ? 'późno' : 'bardzo późno'));
   // wykres: słupki długości snu, linia celu 7 h
   const data = last30, W = 640, H = 200, L = 30, R = 12, T = 10, B = 26, max = Math.max(9, Math.ceil(Math.max(...data.map((n) => n.sen_s / 3600))));
   const bw = (W - L - R) / data.length, x = (i) => L + i * bw + bw / 2, y = (v) => T + (1 - v / max) * (H - T - B), box = $('sleepChart');
   const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Długość snu z ostatnich ${data.length} nocy. Wartości są w tabeli pod wykresem.` });
   for (let v = 0; v <= max; v += 3) svg.append(mk('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' }), mk('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, `${v}`));
-  const bars = data.map((n, i) => { const v = n.sen_s / 3600, top = y(v), r = mk('path', { d: `M${x(i) - bw / 2 + 1},${y(0)} V${top + 3} q0,-3 3,-3 h${Math.max(0, bw - 8)} q3,0 3,3 V${y(0)} Z`, fill: 'var(--s1)' }); svg.append(r); return r; });
-  svg.append(mk('line', { x1: L, x2: W - R, y1: y(7), y2: y(7), stroke: 'var(--mute)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }), mk('text', { x: W - R, y: y(7) - 6, 'text-anchor': 'end', class: 'axis', style: 'fill:var(--ink)' }, 'cel 7 h'));
+  const bars = data.map((n, i) => { const v = n.sen_s / 3600, top = y(v), r = mk('path', { d: `M${x(i) - bw / 2 + 1},${y(0)} V${top + 3} q0,-3 3,-3 h${Math.max(0, bw - 8)} q3,0 3,3 V${y(0)} Z`, fill: lvFill(lvSleep(n.sen_s)) }); svg.append(r); return r; });
+  svg.append(mk('line', { x1: L, x2: W - R, y1: y(7), y2: y(7), stroke: 'var(--mute)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }));
   [0, Math.floor((data.length - 1) / 2), data.length - 1].forEach((i, k) => svg.append(mk('text', { x: x(i), y: H - 6, 'text-anchor': ['start', 'middle', 'end'][k], class: 'axis' }, dayShort(data[i].data))));
   box.replaceChildren(svg);
   hover(svg, box, data.length, x, (i) => {
     bars.forEach((b, j) => b.setAttribute('opacity', j === i ? 1 : 0.45)); const n = data[i];
-    return [el('div', 'mute', `Noc na ${day(n.data)}`), el('strong', '', dur(n.sen_s)), el('div', '', [n.sen_wynik && `wynik ${n.sen_wynik}`, n.sen_start && `${n.sen_start.slice(11)}–${n.sen_koniec?.slice(11)}`].filter(Boolean).join(' · '))];
+    return [el('div', 'mute', `Noc na ${day(n.data)}`), badge(lvSleep(n.sen_s), dur(n.sen_s)), el('div', '', [n.sen_wynik && `wynik ${n.sen_wynik}`, n.sen_start && `${n.sen_start.slice(11)}–${n.sen_koniec?.slice(11)}`].filter(Boolean).join(' · '))];
   }, () => bars.forEach((b) => b.setAttribute('opacity', 1)), L, R, T, H, B, W);
   // trendy
   const tr = [];
   if (before.length >= 7) {
     const dm = (h(last14) - h(before)) / 60, ds = sc(last14) - sc(before), db = bed(last14) - bed(before);
-    tr.push(row('Długość snu', 'ostatnie 14 nocy wobec 30 wcześniejszych', `${signed(dm, ' min')}`, dm < -10 ? 'warn' : ''));
-    if (!isNaN(ds)) tr.push(row('Wynik snu', 'ostatnie 14 nocy wobec 30 wcześniejszych', signed(ds, ' pkt'), ds < -3 ? 'warn' : ''));
-    if (!isNaN(db)) tr.push(row('Pora zaśnięcia', 'ostatnie 14 nocy wobec 30 wcześniejszych', `${db > 0 ? 'później' : 'wcześniej'} o ${num(Math.abs(db))} min`, db > 20 ? 'warn' : ''));
+    tr.push(row('Długość snu', 'ostatnie 14 nocy wobec 30 wcześniejszych', `${signed(dm, ' min')}`, dm < -10 ? 'bad' : dm > 10 ? 'good' : ''));
+    if (!isNaN(ds)) tr.push(row('Wynik snu', 'ostatnie 14 nocy wobec 30 wcześniejszych', signed(ds, ' pkt'), ds < -3 ? 'bad' : ds > 3 ? 'good' : ''));
+    if (!isNaN(db)) tr.push(row('Pora zaśnięcia', 'ostatnie 14 nocy wobec 30 wcześniejszych', `${db > 0 ? 'później' : 'wcześniej'} o ${num(Math.abs(db))} min`, db > 20 ? 'bad' : db < -20 ? 'good' : ''));
   }
   const short = last30.filter((n) => n.sen_s < 6 * 3600).length;
-  tr.push(row('Noce krótsze niż 6 h', 'ostatnie 30 nocy', `${short}`, short > 8 ? 'warn' : ''));
+  tr.push(row('Noce krótsze niż 6 h', 'ostatnie 30 nocy', `${short}`, short > 8 ? 'bad' : short > 3 ? 'warn' : 'good'));
   const ratio = (k) => mean(last14.map((n) => Number(n[k]) / Number(n.sen_s)).filter((v) => !isNaN(v))) * 100;
   const rem = ratio('sen_rem_s');
-  if (rem < 21) tr.push(row('Mało fazy REM', 'REM jest najdłuższy pod koniec nocy, więc krótki sen ucina go najbardziej.', `${num(rem)}%`, 'warn'));
+  if (rem < 21) tr.push(row('Mało fazy REM', 'REM jest najdłuższy pod koniec nocy, więc krótki sen ucina go najbardziej.', `${num(rem)}%`, 'bad'));
   $('sleepTrends').replaceChildren(...tr);
   // dni tygodnia
   const wk = el('div'); const names = ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'];
   const by = names.map((_, i) => ns.slice(-90).filter((n) => (parseDay(n.data).getDay() + 6) % 7 === i).map((n) => Number(n.sen_s)));
   const wkBox = $('sleepWeekday'); wkBox.replaceChildren();
-  by.forEach((a, i) => meterRow(wkBox, `Noc na ${names[i]}`, mean(a) || 0, 9 * 3600, a.length ? dur(mean(a)) : '–'));
+  by.forEach((a, i) => meterRow(wkBox, `Noc na ${names[i]}`, mean(a) || 0, 9 * 3600, a.length ? dur(mean(a)) : '–', lvFill(lvSleep(mean(a)))));
   const ph = $('sleepPhases'); ph.replaceChildren();
-  [['Głęboki', 'sen_gleboki_s', '16–33%'], ['REM', 'sen_rem_s', '21–31%'], ['Lekki', 'sen_lekki_s', '30–64%']].forEach(([n, k, rng]) => { const v = ratio(k); meterRow(ph, n, v, 100, `${num(v)}% · zakres Garmina ${rng}`); });
+  [['Głęboki', 'sen_gleboki_s', 16, 33], ['REM', 'sen_rem_s', 21, 31], ['Lekki', 'sen_lekki_s', 30, 64]].forEach(([n, k, lo, hi]) => { const v = ratio(k), ok = v >= lo && v <= hi; meterRow(ph, n, v, 100, `${ok ? '✓' : '!'} ${num(v)}% · zakres Garmina ${lo}–${hi}%`, lvFill(ok ? 'good' : v < lo * 0.75 ? 'bad' : 'warn')); });
   const tbl = el('table'), hd = el('tr'); ['Noc na', 'Sen', 'Wynik', 'Zaśnięcie', 'Pobudka', 'HRV'].forEach((x) => hd.append(el('th', '', x))); tbl.append(hd);
   [...last30].reverse().forEach((n) => { const r = el('tr'); [day(n.data), dur(n.sen_s), n.sen_wynik || '–', n.sen_start?.slice(11) || '–', n.sen_koniec?.slice(11) || '–', n.hrv_noc_srednia_ms || '–'].forEach((v) => r.append(el('td', '', v))); tbl.append(r); });
   $('sleepTable').replaceChildren(tbl);
