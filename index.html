@@ -124,7 +124,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;
       <section><h2>Podsumowanie tygodnia</h2><div id="progWeek"></div></section>
       <section><h2>Dzień po dniu</h2><ul id="progDays"></ul></section>
       <section><h2>Ostatnie 8 tygodni</h2><div id="progWeeks"></div></section>
-      <section><h2>Cele</h2><ul id="progGoals"></ul></section>
+      <section><div class="row" style="margin-bottom:12px"><h2 style="margin:0">Cele</h2><button type="button" id="goalAdd">Dodaj cel</button></div><ul id="progGoals"></ul></section>
     </div>
   </div>
 
@@ -237,6 +237,23 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;
   <div class="foot"><button type="button" data-close>Zamknij</button><button class="main">Zapisz odpowiedzi</button></div>
 </form></dialog>
 
+<dialog id="goal" aria-labelledby="goalH"><form>
+  <h2 id="goalH">Cel</h2>
+  <label>Nazwa celu<input id="gName" maxlength="120" autocomplete="off"></label>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <label>Wartość docelowa<span class="mute">np. 47:00, 100 kg</span><input id="gTarget" maxlength="60" autocomplete="off"></label>
+    <label>Aktualny wynik<span class="mute">opcjonalnie</span><input id="gNow" maxlength="60" autocomplete="off"></label>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <label>Termin<span class="mute">opcjonalnie</span><input type="date" id="gDate"></label>
+    <label>Priorytet<span class="mute">1 najważniejszy</span><select id="gPrio"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+  </div>
+  <label id="gStatusWrap">Status<select id="gStatus"><option value="aktywny">Aktywny</option><option value="osiagniety">Osiągnięty</option><option value="porzucony">Porzucony</option></select></label>
+  <label>Notatka<span class="mute">opcjonalnie</span><textarea id="gNote" rows="3"></textarea></label>
+  <p class="mute">Zmiana od razu pojawi się tutaj. Automat zapisze ją w archiwum i dopasuje plan treningowy.</p>
+  <p class="warn" role="alert" hidden></p>
+  <div class="foot"><button type="button" data-close>Zamknij</button><button class="main">Zapisz cel</button></div>
+</form></dialog>
 <dialog id="comment" aria-labelledby="ch"><form>
   <h2 id="ch">Komentarz</h2>
   <label>Dzień, którego dotyczy<input type="date" id="cdate" required></label>
@@ -261,7 +278,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;
 
 <script>
 const API = localStorage.getItem('apiBase') || 'https://api.github.com';
-const FILES = { wpisy: 'dziennik/wpisy.jsonl', rundy: 'wywiad/pytania.json', plan: 'plan/plan.json', cw: 'plan/cwiczenia.json', akt: 'dane/garmin/aktywnosci.csv', sen: 'dane/garmin/dzienne.csv', zal: 'zalecenia/zalecenia.json', sup: 'suplementy/suplementy.json', pods: 'podsumowania/podsumowania.json', zrodla: 'dane/zrodla.json' };
+const FILES = { wpisy: 'dziennik/wpisy.jsonl', rundy: 'wywiad/pytania.json', plan: 'plan/plan.json', cw: 'plan/cwiczenia.json', akt: 'dane/garmin/aktywnosci.csv', sen: 'dane/garmin/dzienne.csv', zal: 'zalecenia/zalecenia.json', sup: 'suplementy/suplementy.json', cele: 'cele/cele.json', pods: 'podsumowania/podsumowania.json', zrodla: 'dane/zrodla.json' };
 const SPORT = { bieg: 'Bieg', rower: 'Rower', plywanie: 'Pływanie', silownia: 'Siłownia', inne: 'Inne' };
 const FAMILY = (k = '') => /swim/.test(k) ? 'plywanie' : /run/.test(k) ? 'bieg' : /cycl|bik|ride/.test(k) ? 'rower' : /strength/.test(k) ? 'silownia' : 'inne';
 const SUP_STATUS = { biore: 'Biorę', planuje: 'Chcę wprowadzić', odstawiony: 'Odstawiony' };
@@ -271,6 +288,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const iso = (d) => d.toLocaleDateString('sv-SE');
 const parseDay = (s) => new Date(s.slice(0, 10) + 'T12:00');
 const day = (s) => parseDay(s).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+const dayY = (s) => parseDay(s).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
 const dayShort = (s) => parseDay(s).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
 const dur = (sec) => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
 const num = (v, d = 0) => Number(v).toLocaleString('pl-PL', { maximumFractionDigits: d });
@@ -309,7 +327,7 @@ function parseCsv(text) {
 const parseJsonl = (text) => (text || '').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 async function refresh() {
   const names = Object.keys(FILES), t = await Promise.all(Object.values(FILES).map(readText)), get = (k) => t[names.indexOf(k)]?.text, json = (k, d) => JSON.parse(get(k) || d);
-  S = { wpisy: parseJsonl(get('wpisy')), rundy: json('rundy', '[]'), plan: json('plan', '{"tygodnie":[]}'), cw: json('cw', '{"cwiczenia":{}}').cwiczenia, akt: dedupeActs(parseCsv(get('akt'))), sen: parseCsv(get('sen')), zal: json('zal', '{"sekcje":[]}'), sup: json('sup', '{"suplementy":[]}'), pods: json('pods', '{"dni":{},"tygodnie":{}}'), zrodla: json('zrodla', '[]') };
+  S = { wpisy: parseJsonl(get('wpisy')), rundy: json('rundy', '[]'), plan: json('plan', '{"tygodnie":[]}'), cw: json('cw', '{"cwiczenia":{}}').cwiczenia, akt: dedupeActs(parseCsv(get('akt'))), sen: parseCsv(get('sen')), zal: json('zal', '{"sekcje":[]}'), sup: json('sup', '{"suplementy":[]}'), cele: json('cele', '{"cele":[]}'), pods: json('pods', '{"dni":{},"tygodnie":{}}'), zrodla: json('zrodla', '[]') };
   store('cache3', S);
 }
 // Wpisy czekają w kolejce na urządzeniu, dopóki GitHub ich nie przyjmie. Zapis jest idempotentny dzięki id wpisu.
@@ -335,7 +353,7 @@ async function sync() {
 const all = () => [...(S?.wpisy || []), ...outbox.filter((w) => !(S?.wpisy || []).some((x) => x.id === w.id))];
 const answers = () => Object.fromEntries(all().filter((w) => w.typ === 'wywiad').map((w) => [w.pytanie, w.tekst]));
 const sessions = () => (S?.plan.tygodnie || []).flatMap((t) => t.sesje);
-const handled = (id) => all().some((w) => w.dotyczy === id) || sessions().some((x) => (x.zmiany || []).some((z) => z.wpis === id)) || (S?.sup.suplementy || []).some((x) => (x.wpisy || []).includes(id));
+const handled = (id) => all().some((w) => w.dotyczy === id) || sessions().some((x) => (x.zmiany || []).some((z) => z.wpis === id)) || (S?.sup.suplementy || []).some((x) => (x.wpisy || []).includes(id)) || (S?.cele?.cele || []).some((c) => (c.historia || []).some((h) => h.wpis === id));
 const pendingFor = (s, typ) => all().filter((w) => w.typ === typ && w.sesja === s.id && !handled(w.id));
 const effective = (s) => { const t = pendingFor(s, 'zmiana').filter((w) => w.akcja === 'termin').pop(); return t ? { ...s, data: t.na_data, start: t.na_start, termin: t } : s; };
 // Ta sama jazda nagrana naraz zegarkiem i Edge'em: jeden trening, nie dwa.
@@ -558,15 +576,91 @@ function renderProgress() {
   const m = el('div', 'meter');
   weeks.forEach((x) => meterRow(m, dayShort(x.from), x.time, maxT, `${dur(x.time)}${x.planned ? ` · plan ${dur(x.planned)}` : ''}${x.due.length ? ` · ${x.done.length}/${x.due.length}` : ''}`, x.due.length ? lvFill(lvPct((x.done.length / x.due.length) * 100)) : null));
   $('progWeeks').replaceChildren(m, el('p', 'mute', 'Pasek: czas treningu w tygodniu. W tygodniach z planem kolor pokazuje wykonanie: zielony od 90%, żółtozielony od 70%, pomarańczowy od 50%, czerwony poniżej. Niebieski: tydzień bez planu.'));
-  const last28 = actsBetween(iso(addDays(new Date(), -27)), today);
-  const longest = Math.max(0, ...last28.filter((a) => FAMILY(a.sport) === 'rower').map((a) => Number(a.czas_s)));
-  const swims = weekStats(iso(monday(new Date()))).acts.filter((a) => FAMILY(a.sport) === 'plywanie').length;
-  const runKm = last28.filter((a) => FAMILY(a.sport) === 'bieg').reduce((t, a) => t + Number(a.dystans_m), 0) / 4000;
-  $('progGoals').replaceChildren(
-    row('Pływanie 1–2 razy w tygodniu do marca', 'W tym tygodniu', `${swims} z 1–2`),
-    row('Starty 300–600 km od kwietnia', 'Najdłuższa jazda w ostatnich 28 dniach', longest ? dur(longest) : '–'),
-    row('10 km poniżej 50:00', 'Bieganie: średnio na tydzień, ostatnie 4 tygodnie', `${num(runKm, 1)} km`),
-    row('Wyciskanie 100 kg', 'Brak pomiarów z siłowni. Wpisz w komentarzu najcięższe powtórzenie.', '–'));
+  renderGoals();
+}
+
+// --- cele ---
+const GOAL_STATUS = { aktywny: 'Aktywny', osiagniety: 'Osiągnięty', porzucony: 'Porzucony' };
+const GOAL_FIELDS = { nazwa: 'nazwa', cel: 'wartość docelowa', aktualnie: 'aktualny wynik', termin: 'termin', priorytet: 'priorytet', status: 'status', notatka: 'notatka' };
+// Cele z pliku plus zmiany z telefonu, których automat jeszcze nie przeniósł.
+function goals() {
+  const list = (S.cele?.cele || []).map((c) => ({ ...c }));
+  for (const w of all().filter((w) => w.typ === 'cel' && !handled(w.id)).sort((a, b) => a.zapisano.localeCompare(b.zapisano))) {
+    let c = list.find((x) => x.id === w.cel_id);
+    if (!c) { c = { id: w.cel_id, status: 'aktywny', priorytet: 2, historia: [] }; list.push(c); }
+    Object.assign(c, w.zmiany, { oczekuje: true });
+  }
+  return list.sort((a, b) => (a.status !== 'aktywny') - (b.status !== 'aktywny') || (a.priorytet || 9) - (b.priorytet || 9));
+}
+const kg = (s) => { const m = String(s || '').match(/(\d+(?:[.,]\d+)?)\s*kg/i); return m ? Number(m[1].replace(',', '.')) : null; };
+const mmss = (s) => { const m = String(s || '').match(/(\d{1,3}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const pace = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}/km`;
+// Postęp liczony z danych. Zwraca tekst i poziom do kolorowej plakietki.
+function goalProgress(c) {
+  const today = iso(new Date()), since = (n) => actsBetween(iso(addDays(new Date(), -(n - 1))), today);
+  if (c.miernik === 'najdluzsza_jazda') {
+    const s = Math.max(0, ...since(28).filter((a) => FAMILY(a.sport) === 'rower').map((a) => Number(a.czas_s)));
+    return { text: `Najdłuższa jazda w ostatnich 28 dniach: ${s ? dur(s) : 'brak'}`, lv: s >= 4 * 3600 ? 'good' : s >= 2 * 3600 ? 'ok' : 'warn', word: s ? dur(s) : 'brak długich jazd' };
+  }
+  if (c.miernik === 'bieg_10km') {
+    const goal = mmss(c.cel), runs = since(56).filter((a) => FAMILY(a.sport) === 'bieg' && Number(a.dystans_m) >= 5000);
+    if (!goal) return { text: 'Wpisz czas docelowy w formacie mm:ss, np. 47:00.' };
+    const need = goal / 10;
+    if (!runs.length) return { text: `Potrzebne tempo ${pace(need)}. Brak biegów od 5 km w ostatnich 8 tygodniach.` };
+    const best = Math.min(...runs.map((a) => Number(a.czas_s) / (Number(a.dystans_m) / 1000))), gap = best - need;
+    return { text: `Najszybsze tempo na biegu od 5 km (8 tygodni): ${pace(best)} · potrzebne ${pace(need)}`, lv: gap <= 0 ? 'good' : gap <= 15 ? 'ok' : 'warn', word: gap <= 0 ? 'tempo na cel' : `brakuje ${Math.round(gap)} s/km` };
+  }
+  if (c.miernik === 'plywanie_tydzien') {
+    const n = weekStats(iso(monday(new Date()))).acts.filter((a) => FAMILY(a.sport) === 'plywanie').length;
+    return { text: `Pływanie w tym tygodniu: ${n}`, lv: n ? 'good' : 'warn', word: n ? `${n} w tym tygodniu` : 'jeszcze nie w tym tygodniu' };
+  }
+  const now = kg(c.aktualnie), goal = kg(c.cel);
+  if (now != null && goal != null) {
+    const left = Math.abs(goal - now);
+    return { text: `Teraz ${c.aktualnie} · cel ${c.cel}`, lv: left < 0.5 ? 'good' : left <= Math.max(3, goal * 0.05) ? 'ok' : 'warn', word: left < 0.5 ? 'cel osiągnięty' : `zostało ${num(left, left % 1 ? 1 : 0)} kg` };
+  }
+  return c.aktualnie ? { text: `Teraz: ${c.aktualnie}` } : null;
+}
+function renderGoals() {
+  const list = goals();
+  $('progGoals').replaceChildren(...(list.length ? list.map((c) => {
+    const li = el('li'), r = el('div', 'row'), a = el('div'), b = el('button', '', 'Edytuj');
+    const head = el('div', 't', c.nazwa);
+    a.append(head, el('div', 'mute', [`Cel: ${c.cel || '–'}`, c.termin && `do ${dayY(c.termin)}`, c.priorytet && `priorytet ${c.priorytet}`].filter(Boolean).join(' · ')));
+    if (c.status !== 'aktywny') a.append(el('span', `chip ${c.status === 'osiagniety' ? 'good' : ''}`, `${c.status === 'osiagniety' ? '✓ ' : ''}${GOAL_STATUS[c.status] || c.status}`));
+    if (c.oczekuje) a.append(el('span', 'chip warn', 'Zmiana zapisana, automat uwzględni ją w planie'));
+    const p = c.status === 'aktywny' && goalProgress(c);
+    if (p) { const d = el('div', 'mute'); if (p.lv) d.append(badge(p.lv, p.word), document.createTextNode(' ')); d.append(document.createTextNode(p.text)); a.append(d); }
+    if (c.notatka) a.append(el('div', 'mute text', c.notatka));
+    b.type = 'button'; b.setAttribute('aria-label', `Edytuj cel: ${c.nazwa}`); b.onclick = () => openGoal(c);
+    r.append(a, b); li.append(r); return li;
+  }) : [el('li', 'mute', 'Nie masz jeszcze celów. Dodaj pierwszy.')]));
+}
+let openGoalItem = null;
+function openGoal(c) {
+  openGoalItem = c; const d = $('goal');
+  $('goalH').textContent = c ? 'Zmień cel' : 'Nowy cel';
+  $('gName').value = c?.nazwa || ''; $('gTarget').value = c?.cel || ''; $('gNow').value = c?.aktualnie || '';
+  $('gDate').value = c?.termin || ''; $('gPrio').value = String(c?.priorytet || 2); $('gStatus').value = c?.status || 'aktywny'; $('gNote').value = c?.notatka || '';
+  $('gStatusWrap').hidden = !c; showError(d, ''); d.showModal();
+}
+function saveGoal(e) {
+  e.preventDefault(); const d = $('goal'), c = openGoalItem;
+  const v = { nazwa: $('gName').value.trim(), cel: $('gTarget').value.trim(), aktualnie: $('gNow').value.trim() || null, termin: $('gDate').value || null, priorytet: Number($('gPrio').value), status: $('gStatus').value, notatka: $('gNote').value.trim() };
+  if (!v.nazwa) return showError(d, 'Wpisz nazwę celu.');
+  if (!v.cel) return showError(d, 'Wpisz wartość docelową, np. 47:00 albo 100 kg.');
+  if (c?.miernik === 'bieg_10km' && !mmss(v.cel)) return showError(d, 'Czas biegu wpisz jako minuty i sekundy, np. 47:00.');
+  const zmiany = {}, opis = [];
+  for (const [k, label] of Object.entries(GOAL_FIELDS)) {
+    const before = c ? (c[k] ?? (k === 'notatka' ? '' : null)) : undefined;
+    if (c && String(before ?? '') === String(v[k] ?? '')) continue;
+    zmiany[k] = v[k];
+    if (c) opis.push(`${label}: ${k === 'status' ? GOAL_STATUS[before] : before || '–'} → ${k === 'status' ? GOAL_STATUS[v[k]] : v[k] || '–'}`);
+  }
+  if (!Object.keys(zmiany).length) return showError(d, 'Nic się nie zmieniło.');
+  const id = c?.id || `${v.nazwa.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cel'}-${crypto.randomUUID().slice(0, 4)}`;
+  queue([{ typ: 'cel', akcja: c ? 'zmien' : 'dodaj', cel_id: id, data: iso(new Date()), zmiany, tekst: c ? `Cel „${c.nazwa}”: ${opis.join('; ')}.` : `Nowy cel: ${v.nazwa}, ${v.cel}${v.termin ? `, do ${dayY(v.termin)}` : ''}.` }]);
+  d.close();
 }
 
 // --- widok: forma ---
@@ -784,7 +878,7 @@ function row(left, sub, right, cls) {
   a.append(el('div', '', left)); if (sub) a.append(el('div', 'mute', sub));
   r.append(a, typeof right === 'string' ? el('div', cls || 'mute', right) : right); li.append(r); return li;
 }
-const HEAD = { wywiad: 'Wywiad', komentarz: 'Komentarz', korekta: 'Poprawka ćwiczenia', akceptacja: 'Zatwierdzony trening', suplement: 'Suplement' };
+const HEAD = { wywiad: 'Wywiad', komentarz: 'Komentarz', korekta: 'Poprawka ćwiczenia', akceptacja: 'Zatwierdzony trening', suplement: 'Suplement', cel: 'Cel' };
 function renderJournal() {
   const ans = answers();
   fill($('rounds'), S.rundy.map((r) => {
@@ -796,7 +890,7 @@ function renderJournal() {
   const titles = Object.fromEntries(sessions().map((s) => [s.id, s.tytul]));
   fill($('entries'), all().sort((a, b) => b.zapisano.localeCompare(a.zapisano)).slice(0, 40).map((w) => {
     const li = el('li'), wait = outbox.some((x) => x.id === w.id) ? ' · czeka na wysłanie' : '';
-    const head = w.zrodlo === 'automat' ? 'Automat' : w.typ === 'zmiana' ? (w.akcja === 'przesun' ? 'Prośba o przesunięcie' : 'Odpuszczony trening') : HEAD[w.typ] || 'Wpis';
+    const head = w.zrodlo === 'automat' ? 'Automat' : w.typ === 'zmiana' ? (w.akcja === 'przesun' ? 'Prośba o przesunięcie' : w.akcja === 'termin' ? 'Nowy termin treningu' : 'Odpuszczony trening') : HEAD[w.typ] || 'Wpis';
     li.append(el('div', 'mute', `${day(w.data || w.zapisano)} · ${head}${wait}`));
     if (w.typ === 'wywiad') li.append(el('strong', '', names[w.pytanie] || w.pytanie));
     if (w.sesja) li.append(el('strong', '', titles[w.sesja] || w.sesja));
@@ -876,6 +970,8 @@ $('sesTimeSave').onclick = () => {
 $('sesSkip').onclick = () => requestChange('odpusc');
 $('sesOk').onclick = () => { queue([{ typ: 'akceptacja', sesja: openSes.id, data: openSes.data, tekst: `Zatwierdzam: ${openSes.tytul}${pendingFor(openSes, 'korekta').length ? ' (z poprawkami)' : ''}` }]); };
 $('scanBtn').onclick = openScan;
+$('goalAdd').onclick = () => openGoal(null);
+$('goal').querySelector('form').onsubmit = saveGoal;
 $('scanCam').onchange = (e) => { addScan(e.target.files); e.target.value = ''; };
 $('scanGal').onchange = (e) => { addScan(e.target.files); e.target.value = ''; };
 $('scan').querySelector('form').onsubmit = sendScan;
